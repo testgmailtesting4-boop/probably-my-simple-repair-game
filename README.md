@@ -1,8 +1,8 @@
 # Fix-It Phone Shop
 
-A small, phone-friendly browser game about repairing phones. Pick the right tool for each repair step, fix customer phones, and earn money for the shop.
+A small phone-repair game. Pick the right tool for each repair step, fix customer phones, and earn money for the shop.
 
-## Play
+## Browser version
 
 Open [`index.html`](index.html) in a web browser. No installation or extra downloads are needed.
 
@@ -12,7 +12,7 @@ Open [`index.html`](index.html) in a web browser. No installation or extra downl
 2. Tap the tool you think is right.
 3. Complete all the steps to fix the phone and earn $100.
 
-The game works on phones and computers.
+The browser version works on phones and computers. The Android APK uses a native Java version of the game.
 
 ## Android APK
 

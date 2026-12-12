@@ -14,18 +14,4 @@ android {
         versionName "1.0"
     }
 
-    sourceSets {
-        main {
-            assets.srcDir("$buildDir/generated/gameAssets")
-        }
-    }
-}
-
-tasks.register("copyGameAssets", Copy) {
-    from(rootProject.file("../index.html"))
-    into("$buildDir/generated/gameAssets")
-}
-
-tasks.named("preBuild").configure {
-    dependsOn("copyGameAssets")
 }
