@@ -1,2 +1,15 @@
-# probably-my-simple-repair-game
-I got no problem I just need quick money for my laptop
+# Fix-It Phone Shop
+
+A small, phone-friendly browser game about repairing phones. Pick the right tool for each repair step, fix customer phones, and earn money for the shop.
+
+## Play
+
+Open [`index.html`](index.html) in a web browser. No installation or extra downloads are needed.
+
+## How to play
+
+1. Read the customer's phone problem and the current repair step.
+2. Tap the tool you think is right.
+3. Complete all the steps to fix the phone and earn $100.
+
+The game works on phones and computers.

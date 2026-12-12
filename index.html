@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172a">
+  <title>Fix-It Phone Shop</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #10172a;
+      color: #f5f7ff;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px 16px 40px;
+      background:
+        radial-gradient(ellipse at 50% -20%, #283c71 0, transparent 55%),
+        #10172a;
+    }
+
+    button { font: inherit; }
+
+    .app {
+      width: min(100%, 760px);
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      border: 1px solid #3c537e;
+      border-radius: 15px;
+      background: #1b2946;
+      font-size: 25px;
+    }
+
+    h1, h2, p { margin-top: 0; }
+    h1 { margin-bottom: 2px; font-size: clamp(20px, 5vw, 27px); }
+    .subtitle, .muted { color: #aab5cd; }
+    .subtitle { margin: 0; font-size: 14px; }
+
+    .wallet {
+      min-width: 90px;
+      padding: 9px 13px;
+      border: 1px solid #344365;
+      border-radius: 13px;
+      background: #19243c;
+      text-align: center;
+    }
+
+    .wallet small {
+      display: block;
+      color: #aab5cd;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .wallet strong { color: #ffd166; font-size: 20px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 230px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid #303d5c;
+      border-radius: 20px;
+      background: #18223a;
+      box-shadow: 0 16px 40px #060a1480;
+    }
+
+    .main-panel { padding: clamp(18px, 5vw, 28px); }
+
+    .customer-label {
+      margin-bottom: 8px;
+      color: #92a8d7;
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .issue-title { margin-bottom: 6px; font-size: 23px; }
+    .issue-description { margin-bottom: 20px; color: #bdc7dc; line-height: 1.5; }
+
+    .phone-wrap {
+      display: grid;
+      min-height: 210px;
+      margin-bottom: 20px;
+      place-items: center;
+      border: 1px dashed #3c4b6c;
+      border-radius: 16px;
+      background: #121b30;
+    }
+
+    .phone {
+      display: grid;
+      width: 104px;
+      height: 174px;
+      padding: 8px;
+      place-items: center;
+      border: 4px solid #7987a4;
+      border-radius: 22px;
+      background: #080d18;
+      box-shadow: 0 12px 28px #0008;
+      transition: border-color .2s, transform .2s;
+    }
+
+    .phone.fixed { border-color: #57d69a; transform: rotate(-4deg); }
+
+    .phone-screen {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #344563, #18243b);
+      font-size: 43px;
+    }
+
+    .phone.fixed .phone-screen {
+      background: linear-gradient(145deg, #3cbf91, #1d7f77);
+    }
+
+    .step-box {
+      margin-bottom: 18px;
+      padding: 15px;
+      border-left: 4px solid #79a7ff;
+      border-radius: 10px;
+      background: #202e4c;
+    }
+
+    .step-box small { display: block; margin-bottom: 5px; color: #aab5cd; }
+    .step-box strong { font-size: 17px; }
+    .step-box p { margin: 6px 0 0; color: #c4cde0; font-size: 14px; }
+
+    .feedback {
+      min-height: 25px;
+      margin: 0 0 12px;
+      color: #aab5cd;
+      font-size: 14px;
+    }
+
+    .feedback.good { color: #71e2a8; }
+    .feedback.bad { color: #ff9a9a; }
+
+    .tools-title { margin-bottom: 10px; font-size: 14px; }
+
+    .tools {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .tool {
+      min-height: 47px;
+      padding: 9px 7px;
+      border: 1px solid #3b4a69;
+      border-radius: 11px;
+      background: #202c47;
+      color: #f5f7ff;
+      cursor: pointer;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+
+    .tool:hover:not(:disabled), .tool:focus-visible {
+      border-color: #83aaff;
+      background: #2b3c60;
+      transform: translateY(-1px);
+    }
+
+    button:focus-visible { outline: 3px solid #f6c85f; outline-offset: 2px; }
+    .tool:disabled { cursor: default; opacity: .48; }
+
+    .side-panel { padding: 18px; }
+    .side-panel h2 { margin-bottom: 12px; font-size: 17px; }
+    .side-panel p { margin-bottom: 12px; color: #b6c1d8; font-size: 14px; line-height: 1.55; }
+    .tip { padding-top: 13px; border-top: 1px solid #34415d; color: #91a1c2 !important; }
+
+    .next-button {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 15px;
+      border: 0;
+      border-radius: 12px;
+      background: #63d99f;
+      color: #10251c;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .next-button:hover { background: #83e6b4; }
+    [hidden] { display: none !important; }
+    footer { margin-top: 18px; color: #7785a2; font-size: 12px; text-align: center; }
+
+    @media (max-width: 620px) {
+      body { padding: 16px 12px 30px; }
+      header { margin-bottom: 17px; }
+      .layout { grid-template-columns: 1fr; }
+      .side-panel { order: 2; }
+      .phone-wrap { min-height: 188px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🔧</div>
+        <div>
+          <h1>Fix-It Phone Shop</h1>
+          <p class="subtitle">Your tiny phone repair business</p>
+        </div>
+      </div>
+      <div class="wallet" aria-label="Shop earnings">
+        <small>Earned</small>
+        <strong id="score">$0</strong>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel main-panel" aria-labelledby="issue-title">
+        <p class="customer-label" id="customer-count">Customer 1</p>
+        <h2 class="issue-title" id="issue-title">Loading phone...</h2>
+        <p class="issue-description" id="issue-description"></p>
+
+        <div class="phone-wrap">
+          <div class="phone" id="phone" aria-label="Phone being repaired">
+            <div class="phone-screen" id="phone-screen" aria-hidden="true">📱</div>
+          </div>
+        </div>
+
+        <div class="step-box" aria-live="polite">
+          <small id="step-count">Repair step</small>
+          <strong id="step-title"></strong>
+          <p id="step-description"></p>
+        </div>
+
+        <p class="feedback" id="feedback" role="status">Choose the right tool to begin.</p>
+        <h3 class="tools-title">Pick a tool:</h3>
+        <div class="tools" id="tools"></div>
+        <button class="next-button" id="next-button" type="button" hidden>Help the next customer</button>
+      </section>
+
+      <aside class="panel side-panel">
+        <h2>How to play</h2>
+        <p>Read the repair step, then tap the tool you think is right. Finish every step to fix the phone and earn $100.</p>
+        <p class="tip">Tip: Wrong tools are okay! Try again and learn what each tool does.</p>
+        <p id="repairs-completed">Phones fixed: 0</p>
+      </aside>
+    </main>
+    <footer>A little practice makes a great repair tech.</footer>
+  </div>
+
+  <script>
+    const tools = [
+      { id: "screwdriver", label: "🪛 Screwdriver" },
+      { id: "suction-cup", label: "🫧 Suction cup" },
+      { id: "spudger", label: "🪛 Spudger" },
+      { id: "screen", label: "🖥️ New screen" },
+      { id: "battery", label: "🔋 New battery" },
+      { id: "port", label: "🔌 Charging port" },
+      { id: "brush", label: "🖌️ Soft brush" },
+      { id: "tester", label: "✅ Tester" }
+    ];
+
+    const repairs = [
+      {
+        issue: "Cracked screen",
+        description: "A customer dropped their phone. The screen is cracked, but the phone still turns on.",
+        damage: "💥",
+        steps: [
+          { title: "Open the phone", detail: "Carefully remove the tiny case screws.", tool: "screwdriver" },
+          { title: "Lift the broken screen", detail: "Use gentle suction to lift the glass.", tool: "suction-cup" },
+          { title: "Fit the new screen", detail: "Place a fresh screen onto the phone.", tool: "screen" },
+          { title: "Test the repair", detail: "Make sure the phone works again.", tool: "tester" }
+        ]
+      },
+      {
+        issue: "Battery won't hold a charge",
+        description: "This phone keeps turning off. The customer thinks it needs a new battery.",
+        damage: "🪫",
+        steps: [
+          { title: "Open the phone", detail: "Remove the tiny case screws.", tool: "screwdriver" },
+          { title: "Disconnect the old battery", detail: "Carefully lift the battery connector.", tool: "spudger" },
+          { title: "Install a fresh battery", detail: "Fit the replacement battery in place.", tool: "battery" },
+          { title: "Test the repair", detail: "Check that the phone powers on.", tool: "tester" }
+        ]
+      },
+      {
+        issue: "Phone won't charge",
+        description: "The charging cable feels loose. The port may be dirty or damaged.",
+        damage: "🔌",
+        steps: [
+          { title: "Clean the charging port", detail: "Brush away dust gently.", tool: "brush" },
+          { title: "Remove the old port", detail: "Carefully loosen the charging port.", tool: "spudger" },
+          { title: "Fit a new charging port", detail: "Put the replacement port in place.", tool: "port" },
+          { title: "Test the repair", detail: "Check that the phone starts charging.", tool: "tester" }
+        ]
+      }
+    ];
+
+    let repair;
+    let stepIndex = 0;
+    let score = 0;
+    let fixedCount = 0;
+    let lastRepairIndex = -1;
+
+    const elements = {
+      score: document.querySelector("#score"),
+      customerCount: document.querySelector("#customer-count"),
+      issueTitle: document.querySelector("#issue-title"),
+      issueDescription: document.querySelector("#issue-description"),
+      phone: document.querySelector("#phone"),
+      phoneScreen: document.querySelector("#phone-screen"),
+      stepCount: document.querySelector("#step-count"),
+      stepTitle: document.querySelector("#step-title"),
+      stepDescription: document.querySelector("#step-description"),
+      feedback: document.querySelector("#feedback"),
+      tools: document.querySelector("#tools"),
+      nextButton: document.querySelector("#next-button"),
+      repairsCompleted: document.querySelector("#repairs-completed")
+    };
+
+    function chooseRepair() {
+      let nextIndex = Math.floor(Math.random() * repairs.length);
+      if (repairs.length > 1 && nextIndex === lastRepairIndex) {
+        nextIndex = (nextIndex + 1) % repairs.length;
+      }
+      lastRepairIndex = nextIndex;
+      repair = repairs[nextIndex];
+      stepIndex = 0;
+      elements.customerCount.textContent = `Customer ${fixedCount + 1}`;
+      elements.issueTitle.textContent = repair.issue;
+      elements.issueDescription.textContent = repair.description;
+      elements.phone.classList.remove("fixed");
+      elements.phoneScreen.textContent = repair.damage;
+      elements.nextButton.hidden = true;
+      elements.feedback.className = "feedback";
+      elements.feedback.textContent = "Choose the right tool to begin.";
+      renderStep();
+    }
+
+    function renderStep() {
+      const step = repair.steps[stepIndex];
+      elements.stepCount.textContent = `Step ${stepIndex + 1} of ${repair.steps.length}`;
+      elements.stepTitle.textContent = step.title;
+      elements.stepDescription.textContent = step.detail;
+      elements.tools.replaceChildren();
+
+      for (const tool of tools) {
+        const button = document.createElement("button");
+        button.className = "tool";
+        button.type = "button";
+        button.textContent = tool.label;
+        button.addEventListener("click", () => tryTool(tool.id));
+        elements.tools.append(button);
+      }
+    }
+
+    function tryTool(toolId) {
+      const step = repair.steps[stepIndex];
+      if (toolId !== step.tool) {
+        elements.feedback.className = "feedback bad";
+        elements.feedback.textContent = "That isn't the right tool for this step. Try another one!";
+        return;
+      }
+
+      stepIndex += 1;
+      if (stepIndex === repair.steps.length) {
+        finishRepair();
+        return;
+      }
+
+      elements.feedback.className = "feedback good";
+      elements.feedback.textContent = "Nice work! That did the trick.";
+      renderStep();
+    }
+
+    function finishRepair() {
+      score += 100;
+      fixedCount += 1;
+      elements.score.textContent = `$${score}`;
+      elements.repairsCompleted.textContent = `Phones fixed: ${fixedCount}`;
+      elements.customerCount.textContent = "Repair complete!";
+      elements.stepCount.textContent = "Great job";
+      elements.stepTitle.textContent = "Phone fixed!";
+      elements.stepDescription.textContent = "Your customer is ready to go.";
+      elements.phone.classList.add("fixed");
+      elements.phoneScreen.textContent = "✨";
+      elements.feedback.className = "feedback good";
+      elements.feedback.textContent = "You earned $100!";
+      elements.tools.replaceChildren();
+      elements.nextButton.hidden = false;
+    }
+
+    elements.nextButton.addEventListener("click", chooseRepair);
+    chooseRepair();
+  </script>
+</body>
+</html>
