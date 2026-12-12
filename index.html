@@ -111,42 +111,155 @@
 
     .phone-wrap {
       display: grid;
-      min-height: 210px;
+      min-height: 276px;
       margin-bottom: 20px;
-      place-items: center;
       border: 1px dashed #3c4b6c;
       border-radius: 16px;
-      background: #121b30;
+      background:
+        radial-gradient(ellipse at 50% 70%, #273b54 0, transparent 70%),
+        repeating-linear-gradient(90deg, transparent 0 34px, #ffffff08 35px 36px),
+        #121b30;
     }
 
-    .phone {
-      display: grid;
-      width: 104px;
-      height: 174px;
-      padding: 8px;
-      place-items: center;
-      border: 4px solid #7987a4;
-      border-radius: 22px;
-      background: #080d18;
-      box-shadow: 0 12px 28px #0008;
-      transition: border-color .2s, transform .2s;
-    }
-
-    .phone.fixed { border-color: #57d69a; transform: rotate(-4deg); }
-
-    .phone-screen {
-      display: grid;
+    .workbench {
+      display: flex;
       width: 100%;
-      height: 100%;
-      place-items: center;
-      overflow: hidden;
-      border-radius: 13px;
-      background: linear-gradient(145deg, #344563, #18243b);
-      font-size: 43px;
+      align-items: end;
+      justify-content: center;
+      gap: clamp(8px, 4vw, 28px);
+      padding: 18px 10px 12px;
     }
 
-    .phone.fixed .phone-screen {
-      background: linear-gradient(145deg, #3cbf91, #1d7f77);
+    .device {
+      display: grid;
+      justify-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .device-caption {
+      margin: 0;
+      color: #aab5cd;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .phone-art {
+      display: block;
+      width: min(39vw, 168px);
+      height: 214px;
+      overflow: visible;
+      filter: drop-shadow(0 10px 10px #0008);
+    }
+
+    .phone-art .component-highlight {
+      fill: #f5a742;
+      stroke: #ffe09c;
+      filter: drop-shadow(0 0 5px #ffbd52);
+    }
+
+    .device-view[data-component="screen"] .part-screen,
+    .device-view[data-component="battery"] .part-battery,
+    .device-view[data-component="charging"] .part-port,
+    .device-view[data-component="rom"] .part-board {
+      fill: #f5a742;
+      stroke: #ffe09c;
+      filter: drop-shadow(0 0 5px #ffbd52);
+    }
+
+    .device-view[data-component="fixed"] .part-board {
+      fill: #3cbf91;
+      stroke: #a0ffcf;
+      filter: drop-shadow(0 0 5px #57d69a);
+    }
+
+    .laptop-device[hidden] { display: none; }
+
+    .laptop {
+      width: min(48vw, 215px);
+      filter: drop-shadow(0 10px 10px #0008);
+    }
+
+    .laptop-screen {
+      display: grid;
+      height: 112px;
+      align-content: center;
+      gap: 6px;
+      padding: 13px;
+      border: 5px solid #71819b;
+      border-bottom-width: 7px;
+      border-radius: 11px 11px 5px 5px;
+      background: #090f17;
+      color: #7ef0b0;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 10px;
+      line-height: 1.2;
+    }
+
+    .laptop-screen strong {
+      overflow: hidden;
+      color: #e7f2ff;
+      font: inherit;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .laptop-progress {
+      height: 5px;
+      overflow: hidden;
+      border-radius: 5px;
+      background: #293650;
+    }
+
+    .laptop-progress span {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: #63d99f;
+      transition: width .3s;
+    }
+
+    .laptop-base {
+      position: relative;
+      height: 13px;
+      margin: 0 -12px;
+      border: 1px solid #9aa8bb;
+      border-radius: 2px 2px 13px 13px;
+      background: linear-gradient(#bcc7d5, #64748b);
+    }
+
+    .laptop-base::after {
+      position: absolute;
+      top: 0;
+      left: 42%;
+      width: 16%;
+      height: 4px;
+      border-radius: 0 0 5px 5px;
+      background: #4b5c73;
+      content: "";
+    }
+
+    .usb-cable {
+      display: none;
+      width: 22px;
+      height: 34px;
+      margin: 0 -6px 6px;
+      border-right: 2px solid #91a1b9;
+      border-bottom: 2px solid #91a1b9;
+      border-radius: 0 0 12px;
+    }
+
+    .workbench.rom-mode .usb-cable { display: block; }
+
+    .room-note {
+      margin: 0 0 10px;
+      color: #91a1c2;
+      font-size: 12px;
+      text-align: center;
     }
 
     .step-box {
@@ -225,7 +338,11 @@
       header { margin-bottom: 17px; }
       .layout { grid-template-columns: 1fr; }
       .side-panel { order: 2; }
-      .phone-wrap { min-height: 188px; }
+      .phone-wrap { min-height: 254px; }
+      .workbench { min-width: 0; gap: 8px; }
+      .phone-art { width: min(36vw, 130px); height: 190px; }
+      .laptop { width: min(38vw, 148px); }
+      .laptop-screen { height: 100px; padding: 9px; font-size: 9px; }
     }
   </style>
 </head>
@@ -251,9 +368,71 @@
         <h2 class="issue-title" id="issue-title">Loading phone...</h2>
         <p class="issue-description" id="issue-description"></p>
 
+        <p class="room-note">REPAIR BENCH · DEVICE DISASSEMBLY</p>
         <div class="phone-wrap">
-          <div class="phone" id="phone" aria-label="Phone being repaired">
-            <div class="phone-screen" id="phone-screen" aria-hidden="true">📱</div>
+          <div class="workbench" id="workbench">
+            <div class="device device-view" id="device-view" data-component="battery">
+              <p class="device-caption">Phone internals</p>
+              <svg class="phone-art" viewBox="0 0 180 250" role="img" aria-label="Opened smartphone showing battery, cameras, motherboard and charging port">
+                <defs>
+                  <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
+                    <stop stop-color="#a8b4c6"/>
+                    <stop offset=".48" stop-color="#52647d"/>
+                    <stop offset="1" stop-color="#26354b"/>
+                  </linearGradient>
+                  <linearGradient id="battery" x1="0" y1="0" x2="0" y2="1">
+                    <stop stop-color="#456654"/>
+                    <stop offset="1" stop-color="#233d34"/>
+                  </linearGradient>
+                </defs>
+                <rect x="22" y="5" width="136" height="235" rx="22" fill="url(#frame)" stroke="#d4ddeb" stroke-width="2"/>
+                <rect x="29" y="12" width="122" height="221" rx="17" fill="#151d2b" stroke="#71819b" stroke-width="2"/>
+                <rect x="39" y="22" width="102" height="201" rx="12" fill="#202c3b" stroke="#37465b"/>
+                <path d="M47 29h86v24H47z" fill="#303a4b" stroke="#52647a"/>
+                <circle cx="60" cy="41" r="8" fill="#101825" stroke="#91a2ba" stroke-width="3"/>
+                <circle cx="84" cy="41" r="8" fill="#101825" stroke="#91a2ba" stroke-width="3"/>
+                <circle cx="60" cy="41" r="3" fill="#36607a"/>
+                <circle cx="84" cy="41" r="3" fill="#36607a"/>
+                <rect x="105" y="34" width="21" height="13" rx="4" fill="#d9b866" stroke="#f2dfa0"/>
+                <path class="part-screen" d="M48 61h84v36H48z" fill="#26394e" stroke="#55708b"/>
+                <path d="M52 67h26v23H52z" fill="#344c66" stroke="#8092aa"/>
+                <path d="M84 67h41v9H84z" fill="#17283c" stroke="#5b7590"/>
+                <path d="M84 81h19v9H84z" fill="#304d63" stroke="#7793a9"/>
+                <path d="M107 81h18v9h-18z" fill="#273a52" stroke="#66809b"/>
+                <rect class="part-board" x="48" y="103" width="28" height="35" rx="5" fill="#254c47" stroke="#75aa90" stroke-width="2"/>
+                <rect x="53" y="109" width="18" height="10" rx="2" fill="#15252d" stroke="#8297a4"/>
+                <rect x="53" y="123" width="9" height="8" rx="1" fill="#b9a875"/>
+                <path d="M76 104h7v8h-7zM76 119h7v8h-7zM76 134h7v5h-7z" fill="#d3b86e"/>
+                <rect class="part-battery" x="87" y="103" width="45" height="85" rx="7" fill="url(#battery)" stroke="#8ba995" stroke-width="2"/>
+                <rect x="101" y="99" width="17" height="5" rx="2" fill="#d2bd7c"/>
+                <path d="M99 142h21" stroke="#85a58f" stroke-width="2"/>
+                <text x="109.5" y="132" text-anchor="middle" fill="#c6d9cd" font-size="7" font-family="sans-serif">Li-ion</text>
+                <text x="109.5" y="153" text-anchor="middle" fill="#c6d9cd" font-size="6" font-family="sans-serif">3.85 V</text>
+                <path d="M58 139v18h26" fill="none" stroke="#d7bb72" stroke-width="3"/>
+                <path d="M108 189v12h17v11" fill="none" stroke="#bd9b61" stroke-width="3"/>
+                <rect x="51" y="163" width="31" height="26" rx="4" fill="#263d4d" stroke="#7291a4"/>
+                <rect class="part-port" x="63" y="194" width="31" height="18" rx="4" fill="#3c5965" stroke="#90aab0" stroke-width="2"/>
+                <rect x="71" y="216" width="14" height="5" rx="2" fill="#111923" stroke="#abb8c7"/>
+                <path d="M44 97h-7v30h7M136 97h7v30h-7" fill="none" stroke="#778ba4" stroke-width="2"/>
+                <circle cx="36" cy="26" r="2" fill="#d7dce5"/>
+                <circle cx="144" cy="26" r="2" fill="#d7dce5"/>
+                <circle cx="36" cy="218" r="2" fill="#d7dce5"/>
+                <circle cx="144" cy="218" r="2" fill="#d7dce5"/>
+              </svg>
+            </div>
+            <div class="usb-cable" aria-hidden="true"></div>
+            <div class="device laptop-device" id="laptop-device" hidden>
+              <p class="device-caption">ROM workstation</p>
+              <div class="laptop" role="img" aria-label="Laptop ready to install a custom ROM">
+                <div class="laptop-screen">
+                  <strong id="laptop-title">CUSTOM ROM TOOL</strong>
+                  <span id="laptop-status">Waiting for device...</span>
+                  <div class="laptop-progress" aria-label="ROM installation progress"><span id="laptop-progress"></span></div>
+                  <span>BACKUP · FLASH · VERIFY</span>
+                </div>
+                <div class="laptop-base"></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -264,14 +443,14 @@
         </div>
 
         <p class="feedback" id="feedback" role="status">Choose the right tool to begin.</p>
-        <h3 class="tools-title">Pick a tool:</h3>
+        <h3 class="tools-title" id="tools-title">Pick a tool:</h3>
         <div class="tools" id="tools"></div>
         <button class="next-button" id="next-button" type="button" hidden>Help the next customer</button>
       </section>
 
       <aside class="panel side-panel">
         <h2>How to play</h2>
-        <p>Read the repair step, then tap the tool you think is right. Finish every step to fix the phone and earn $100.</p>
+        <p>Read the repair step and choose the right tool. Phone repairs earn $100; a custom ROM job earns $150.</p>
         <p class="tip">Tip: Wrong tools are okay! Try again and learn what each tool does.</p>
         <p id="repairs-completed">Phones fixed: 0</p>
       </aside>
@@ -288,14 +467,18 @@
       { id: "battery", label: "🔋 New battery" },
       { id: "port", label: "🔌 Charging port" },
       { id: "brush", label: "🖌️ Soft brush" },
-      { id: "tester", label: "✅ Tester" }
+      { id: "tester", label: "✅ Tester" },
+      { id: "backup", label: "💾 Backup drive" },
+      { id: "usb", label: "🔗 USB data cable" },
+      { id: "rom-flasher", label: "💻 ROM flasher" },
+      { id: "tweezers", label: "🗜️ Tweezers" }
     ];
 
     const repairs = [
       {
         issue: "Cracked screen",
         description: "A customer dropped their phone. The screen is cracked, but the phone still turns on.",
-        damage: "💥",
+        component: "screen",
         steps: [
           { title: "Open the phone", detail: "Carefully remove the tiny case screws.", tool: "screwdriver" },
           { title: "Lift the broken screen", detail: "Use gentle suction to lift the glass.", tool: "suction-cup" },
@@ -306,7 +489,7 @@
       {
         issue: "Battery won't hold a charge",
         description: "This phone keeps turning off. The customer thinks it needs a new battery.",
-        damage: "🪫",
+        component: "battery",
         steps: [
           { title: "Open the phone", detail: "Remove the tiny case screws.", tool: "screwdriver" },
           { title: "Disconnect the old battery", detail: "Carefully lift the battery connector.", tool: "spudger" },
@@ -317,12 +500,26 @@
       {
         issue: "Phone won't charge",
         description: "The charging cable feels loose. The port may be dirty or damaged.",
-        damage: "🔌",
+        component: "charging",
         steps: [
           { title: "Clean the charging port", detail: "Brush away dust gently.", tool: "brush" },
           { title: "Remove the old port", detail: "Carefully loosen the charging port.", tool: "spudger" },
           { title: "Fit a new charging port", detail: "Put the replacement port in place.", tool: "port" },
           { title: "Test the repair", detail: "Check that the phone starts charging.", tool: "tester" }
+        ]
+      },
+      {
+        issue: "Install a custom ROM",
+        description: "The customer wants a fresh community-built Android system. Back up their data first—unlocking and flashing can erase the phone.",
+        damage: "rom",
+        component: "rom",
+        laptop: true,
+        reward: 150,
+        steps: [
+          { title: "Back up customer data", detail: "Save their files before changing the phone software.", tool: "backup" },
+          { title: "Connect phone to laptop", detail: "Use a data-capable USB cable and check the connection.", tool: "usb" },
+          { title: "Flash the custom ROM", detail: "Install the customer's chosen ROM package.", tool: "rom-flasher" },
+          { title: "Verify the new system", detail: "Check that Android starts and the phone works.", tool: "tester" }
         ]
       }
     ];
@@ -338,8 +535,13 @@
       customerCount: document.querySelector("#customer-count"),
       issueTitle: document.querySelector("#issue-title"),
       issueDescription: document.querySelector("#issue-description"),
-      phone: document.querySelector("#phone"),
-      phoneScreen: document.querySelector("#phone-screen"),
+      workbench: document.querySelector("#workbench"),
+      deviceView: document.querySelector("#device-view"),
+      laptop: document.querySelector("#laptop-device"),
+      laptopTitle: document.querySelector("#laptop-title"),
+      laptopStatus: document.querySelector("#laptop-status"),
+      laptopProgress: document.querySelector("#laptop-progress"),
+      toolsTitle: document.querySelector("#tools-title"),
       stepCount: document.querySelector("#step-count"),
       stepTitle: document.querySelector("#step-title"),
       stepDescription: document.querySelector("#step-description"),
@@ -360,8 +562,13 @@
       elements.customerCount.textContent = `Customer ${fixedCount + 1}`;
       elements.issueTitle.textContent = repair.issue;
       elements.issueDescription.textContent = repair.description;
-      elements.phone.classList.remove("fixed");
-      elements.phoneScreen.textContent = repair.damage;
+      elements.workbench.classList.toggle("rom-mode", Boolean(repair.laptop));
+      elements.deviceView.dataset.component = repair.component;
+      elements.laptop.hidden = !repair.laptop;
+      elements.toolsTitle.textContent = repair.laptop ? "Choose a workstation tool:" : "Pick a tool:";
+      elements.laptopTitle.textContent = "CUSTOM ROM TOOL";
+      elements.laptopStatus.textContent = repair.laptop ? "Waiting for device..." : "";
+      elements.laptopProgress.style.width = "0%";
       elements.nextButton.hidden = true;
       elements.feedback.className = "feedback";
       elements.feedback.textContent = "Choose the right tool to begin.";
@@ -373,6 +580,15 @@
       elements.stepCount.textContent = `Step ${stepIndex + 1} of ${repair.steps.length}`;
       elements.stepTitle.textContent = step.title;
       elements.stepDescription.textContent = step.detail;
+      if (repair.laptop) {
+        elements.laptopStatus.textContent = [
+          "Waiting for backup...",
+          "Connect USB device...",
+          "ROM package ready...",
+          "System check..."
+        ][stepIndex];
+        elements.laptopProgress.style.width = `${Math.round((stepIndex / repair.steps.length) * 100)}%`;
+      }
       elements.tools.replaceChildren();
 
       for (const tool of tools) {
@@ -399,13 +615,17 @@
         return;
       }
 
+      if (repair.laptop) {
+        elements.laptopProgress.style.width = `${Math.round((stepIndex / repair.steps.length) * 100)}%`;
+      }
       elements.feedback.className = "feedback good";
       elements.feedback.textContent = "Nice work! That did the trick.";
       renderStep();
     }
 
     function finishRepair() {
-      score += 100;
+      const reward = repair.reward || 100;
+      score += reward;
       fixedCount += 1;
       elements.score.textContent = `$${score}`;
       elements.repairsCompleted.textContent = `Phones fixed: ${fixedCount}`;
@@ -413,10 +633,11 @@
       elements.stepCount.textContent = "Great job";
       elements.stepTitle.textContent = "Phone fixed!";
       elements.stepDescription.textContent = "Your customer is ready to go.";
-      elements.phone.classList.add("fixed");
-      elements.phoneScreen.textContent = "✨";
+      elements.laptopStatus.textContent = repair.laptop ? "ROM installed · boot OK" : "";
+      elements.laptopProgress.style.width = "100%";
+      elements.deviceView.dataset.component = "fixed";
       elements.feedback.className = "feedback good";
-      elements.feedback.textContent = "You earned $100!";
+      elements.feedback.textContent = `You earned $${reward}!`;
       elements.tools.replaceChildren();
       elements.nextButton.hidden = false;
     }

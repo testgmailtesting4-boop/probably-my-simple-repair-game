@@ -2,6 +2,8 @@
 
 A small phone-repair game. Pick the right tool for each repair step, fix customer phones, and earn money for the shop.
 
+The game now includes a detailed opened-phone parts view and a custom-ROM job with a laptop workstation. Back up customer data, connect the phone, install the chosen ROM, and verify that it boots.
+
 ## Browser version
 
 Open [`index.html`](index.html) in a web browser. No installation or extra downloads are needed.
