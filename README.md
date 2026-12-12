@@ -13,3 +13,7 @@ Open [`index.html`](index.html) in a web browser. No installation or extra downl
 3. Complete all the steps to fix the phone and earn $100.
 
 The game works on phones and computers.
+
+## Android APK
+
+Every push that changes the game or Android project builds an installable debug APK. When the GitHub Actions run finishes, download `fix-it-phone-shop-apk` from the run's **Artifacts** section.

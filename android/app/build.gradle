@@ -1,0 +1,31 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.example.phonerepair"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.example.phonerepair"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    sourceSets {
+        main {
+            assets.srcDir("$buildDir/generated/gameAssets")
+        }
+    }
+}
+
+tasks.register("copyGameAssets", Copy) {
+    from(rootProject.file("../index.html"))
+    into("$buildDir/generated/gameAssets")
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("copyGameAssets")
+}
