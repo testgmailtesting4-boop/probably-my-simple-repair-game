@@ -5,18 +5,25 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Spinner;
 import android.widget.TextView;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Random;
+import java.util.Set;
 
 public class MainActivity extends Activity {
     private static final int BACKGROUND = Color.rgb(16, 23, 42);
@@ -29,7 +36,10 @@ public class MainActivity extends Activity {
         "Backup drive", "USB data cable", "ROM flasher", "Tweezers"
     };
 
-    private static final Repair[] REPAIRS = {
+    private static final String[] DEFAULT_MODELS = {"Aster One", "Orbit Mini", "Comet Pro"};
+    private static final String[] COMPONENTS = {"Screen", "Battery", "Charging port", "Custom ROM"};
+    private static final String[] COMPONENT_CODES = {"screen", "battery", "charging", "rom"};
+    private static final Repair[] REPAIR_TEMPLATES = {
         new Repair(
             "Cracked screen",
             "A customer dropped their phone. The screen is cracked, but it still turns on.",
@@ -77,7 +87,21 @@ public class MainActivity extends Activity {
     };
 
     private final Random random = new Random();
+    private final ArrayList<Repair> availableRepairs = new ArrayList<>();
+    private final ArrayList<String> phoneModels = new ArrayList<>();
+    private android.content.SharedPreferences prefs;
     private TextView scoreView;
+    private TextView modelNameView;
+    private TextView clubNameView;
+    private TextView pcLevelView;
+    private TextView clubCustomersView;
+    private TextView clubIncomeView;
+    private LaptopDiagramView clubComputerView;
+    private TextView clubFeedbackView;
+    private TextView crashFeedbackView;
+    private TextView testPhoneView;
+    private TextView phoneFeedbackView;
+    private TextView adminFeedbackView;
     private TextView customerView;
     private TextView issueView;
     private TextView descriptionView;
@@ -86,6 +110,24 @@ public class MainActivity extends Activity {
     private LinearLayout laptopDevice;
     private TextView usbCableView;
     private TextView toolsTitleView;
+    private LinearLayout shopPanel;
+    private LinearLayout workshopPanel;
+    private LinearLayout clubPanel;
+    private LinearLayout crashPanel;
+    private LinearLayout phonePanel;
+    private LinearLayout adminPanel;
+    private Spinner modelSpinner;
+    private Spinner jobSpinner;
+    private Spinner componentSpinner;
+    private Spinner cpuSpinner;
+    private Spinner gpuSpinner;
+    private Spinner coolingSpinner;
+    private EditText moneyInput;
+    private EditText modelInput;
+    private EditText jobInput;
+    private EditText rewardInput;
+    private EditText roomInput;
+    private EditText redeemInput;
     private TextView stepCountView;
     private TextView stepTitleView;
     private TextView stepDescriptionView;
@@ -97,13 +139,27 @@ public class MainActivity extends Activity {
     private int stepIndex;
     private int score;
     private int fixedCount;
-    private int lastRepairIndex = -1;
+    private int clubCustomers;
+    private int clubIncome;
+    private int pcLevel = 1;
+    private String roomName = "Computer Club";
+    private boolean redeemed990;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(BACKGROUND);
         getWindow().setNavigationBarColor(BACKGROUND);
+        prefs = getSharedPreferences("fix_it_workshop", MODE_PRIVATE);
+        score = prefs.getInt("money", 0);
+        fixedCount = prefs.getInt("fixed_count", 0);
+        clubCustomers = prefs.getInt("club_customers", 0);
+        clubIncome = prefs.getInt("club_income", 0);
+        pcLevel = prefs.getInt("pc_level", 1);
+        roomName = prefs.getString("room_name", "Computer Club");
+        redeemed990 = prefs.getBoolean("redeemed_990", false);
+        availableRepairs.addAll(java.util.Arrays.asList(REPAIR_TEMPLATES));
+        loadSavedContent();
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -115,11 +171,18 @@ public class MainActivity extends Activity {
         scroll.addView(page);
 
         addHeader(page);
-        customerView = addText(page, "", 12, Color.rgb(146, 168, 215), true);
-        addGap(page, 8);
-        issueView = addText(page, "", 23, Color.WHITE, true);
-        addGap(page, 5);
-        descriptionView = addText(page, "", 15, MUTED, false);
+        buildNavigation(page);
+        shopPanel = buildShopPanel();
+        page.addView(shopPanel, matchWrap());
+        workshopPanel = new LinearLayout(this);
+        workshopPanel.setOrientation(LinearLayout.VERTICAL);
+        page.addView(workshopPanel, matchWrap());
+
+        customerView = addText(workshopPanel, "", 12, Color.rgb(146, 168, 215), true);
+        addGap(workshopPanel, 8);
+        issueView = addText(workshopPanel, "", 23, Color.WHITE, true);
+        addGap(workshopPanel, 5);
+        descriptionView = addText(workshopPanel, "", 15, MUTED, false);
         descriptionView.setLineSpacing(dp(2), 1f);
 
         FrameLayout phoneArea = new FrameLayout(this);
@@ -128,7 +191,7 @@ public class MainActivity extends Activity {
             new FrameLayout.LayoutParams(-1, dp(232));
         phoneAreaParams.topMargin = dp(18);
         phoneAreaParams.bottomMargin = dp(18);
-        page.addView(phoneArea, phoneAreaParams);
+        workshopPanel.addView(phoneArea, phoneAreaParams);
 
         LinearLayout workbench = new LinearLayout(this);
         workbench.setGravity(Gravity.CENTER);
@@ -161,20 +224,20 @@ public class MainActivity extends Activity {
         stepCard.setOrientation(LinearLayout.VERTICAL);
         stepCard.setPadding(dp(15), dp(13), dp(15), dp(13));
         stepCard.setBackground(background(Color.rgb(32, 46, 76), 12, Color.rgb(62, 82, 122)));
-        page.addView(stepCard, matchWrap());
+        workshopPanel.addView(stepCard, matchWrap());
 
         stepCountView = addText(stepCard, "", 12, MUTED, false);
         stepTitleView = addText(stepCard, "", 17, Color.WHITE, true);
         addGap(stepCard, 5);
         stepDescriptionView = addText(stepCard, "", 14, MUTED, false);
 
-        feedbackView = addText(page, "", 14, MUTED, false);
+        feedbackView = addText(workshopPanel, "", 14, MUTED, false);
         feedbackView.setMinHeight(dp(42));
         feedbackView.setGravity(Gravity.CENTER_VERTICAL);
-        toolsTitleView = addText(page, "Pick a tool:", 14, Color.WHITE, true);
+        toolsTitleView = addText(workshopPanel, "Pick a tool:", 14, Color.WHITE, true);
         toolsLayout = new LinearLayout(this);
         toolsLayout.setOrientation(LinearLayout.VERTICAL);
-        page.addView(toolsLayout, matchWrap());
+        workshopPanel.addView(toolsLayout, matchWrap());
 
         nextButton = new Button(this);
         nextButton.setText("Help the next customer");
@@ -184,14 +247,18 @@ public class MainActivity extends Activity {
         nextButton.setVisibility(View.GONE);
         LinearLayout.LayoutParams nextParams = matchWrap();
         nextParams.topMargin = dp(14);
-        page.addView(nextButton, nextParams);
+        workshopPanel.addView(nextButton, nextParams);
         nextButton.setOnClickListener(view -> loadRepair());
 
-        fixedCountView = addText(page, "Phones fixed: 0", 14, MUTED, false);
+        fixedCountView = addText(workshopPanel, "Phones fixed: 0", 14, MUTED, false);
         fixedCountView.setPadding(0, dp(20), 0, 0);
 
+        buildOtherPanels(page);
+        refreshSpinners();
+        updateStats();
+        prepareRepair(availableRepairs.get(0));
+        showPanel(shopPanel);
         setContentView(scroll);
-        loadRepair();
     }
 
     private void addHeader(LinearLayout page) {
@@ -209,8 +276,8 @@ public class MainActivity extends Activity {
         LinearLayout titleBox = new LinearLayout(this);
         titleBox.setOrientation(LinearLayout.VERTICAL);
         titleBox.setPadding(dp(11), 0, 0, 0);
-        addText(titleBox, "Fix-It Phone Shop", 20, Color.WHITE, true);
-        addText(titleBox, "Your tiny repair business", 12, MUTED, false);
+        addText(titleBox, "Fix-It Workshop", 20, Color.WHITE, true);
+        addText(titleBox, "Phones, computers, and your own shop", 12, MUTED, false);
         header.addView(titleBox, new LinearLayout.LayoutParams(0, -2, 1));
 
         LinearLayout wallet = new LinearLayout(this);
@@ -227,18 +294,461 @@ public class MainActivity extends Activity {
         page.addView(header, headerParams);
     }
 
-    private void loadRepair() {
-        int nextIndex = random.nextInt(REPAIRS.length);
-        if (REPAIRS.length > 1 && nextIndex == lastRepairIndex) {
-            nextIndex = (nextIndex + 1) % REPAIRS.length;
+    private void buildNavigation(LinearLayout page) {
+        HorizontalScrollView navScroll = new HorizontalScrollView(this);
+        navScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout nav = new LinearLayout(this);
+        nav.setOrientation(LinearLayout.HORIZONTAL);
+        nav.setPadding(0, 0, 0, dp(12));
+        String[] labels = {"Shop", "Teardown", "Club", "Crash tests", "Use phone", "Owner"};
+        FrameLayout.LayoutParams navParams = new FrameLayout.LayoutParams(-1, dp(48));
+        navScroll.addView(nav, navParams);
+        page.addView(navScroll, matchWrap());
+        for (String label : labels) {
+            Button button = new Button(this);
+            button.setText(label);
+            button.setTextSize(12);
+            button.setAllCaps(false);
+            button.setTextColor(Color.WHITE);
+            button.setBackground(background(Color.rgb(25, 36, 60), 12, Color.rgb(59, 74, 105)));
+            LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(-2, dp(42));
+            buttonParams.setMargins(0, 0, dp(7), 0);
+            nav.addView(button, buttonParams);
+            button.setOnClickListener(view -> showPanelFor(label));
         }
-        lastRepairIndex = nextIndex;
-        repair = REPAIRS[nextIndex];
+    }
+
+    private LinearLayout buildShopPanel() {
+        LinearLayout panel = makePanel();
+        addText(panel, "YOUR REPAIR SHOP", 12, Color.rgb(146, 168, 215), true);
+        addText(panel, "Pick a phone. Make it work again.", 23, Color.WHITE, true);
+        addText(panel, "Choose a model and a repair job, then take it apart one careful step at a time.", 14, MUTED, false);
+
+        addGap(panel, 12);
+        addText(panel, "Phone model", 14, Color.WHITE, true);
+        modelSpinner = new Spinner(this);
+        panel.addView(modelSpinner, matchWrap());
+        modelNameView = addText(panel, DEFAULT_MODELS[0], 12, MUTED, false);
+        addGap(panel, 12);
+        addText(panel, "Customer job", 14, Color.WHITE, true);
+        jobSpinner = new Spinner(this);
+        panel.addView(jobSpinner, matchWrap());
+
+        Button startButton = actionButton("Start repair");
+        panel.addView(startButton, matchWrap());
+        startButton.setOnClickListener(view -> {
+            int position = jobSpinner.getSelectedItemPosition();
+            if (position >= 0 && position < availableRepairs.size()) {
+                prepareRepair(availableRepairs.get(position));
+                showPanelFor("Teardown");
+            }
+        });
+
+        addGap(panel, 18);
+        addText(panel, "FULL TEARDOWN  ·  COMPUTER CLUB  ·  CRASH TESTS  ·  PHONE SIMULATOR", 11, MUTED, true);
+        return panel;
+    }
+
+    private void buildOtherPanels(LinearLayout page) {
+        clubPanel = makePanel();
+        addText(clubPanel, "YOUR ROOM", 12, Color.rgb(146, 168, 215), true);
+        clubNameView = addText(clubPanel, roomName, 23, Color.WHITE, true);
+        addText(clubPanel, "Serve players, grow the room, and upgrade the gaming PC.", 14, MUTED, false);
+        clubPanel.addView(makeRoomScene(), new LinearLayout.LayoutParams(-1, dp(175)));
+        pcLevelView = addText(clubPanel, "", 14, MUTED, false);
+        clubCustomersView = addText(clubPanel, "", 14, MUTED, false);
+        clubIncomeView = addText(clubPanel, "", 14, MUTED, false);
+        clubFeedbackView = addText(clubPanel, "Welcome to your club!", 14, GREEN, false);
+        Button serve = actionButton("Serve a club customer (+$25)");
+        clubPanel.addView(serve, matchWrap());
+        serve.setOnClickListener(view -> {
+            clubCustomers++;
+            clubIncome += 25;
+            score += 25;
+            saveProgress();
+            updateStats();
+            clubFeedbackView.setText("Customer served! The club earned $25.");
+        });
+        Button upgrade = actionButton("Upgrade gaming PC ($100)");
+        clubPanel.addView(upgrade, matchWrap());
+        upgrade.setOnClickListener(view -> {
+            if (score < 100) {
+                clubFeedbackView.setText("You need $100 for an upgrade. Repair phones or serve customers to earn more.");
+                return;
+            }
+            score -= 100;
+            pcLevel++;
+            saveProgress();
+            updateStats();
+            clubFeedbackView.setText("Gaming PC upgraded to level " + pcLevel + "!");
+        });
+        addText(clubPanel, "BUILD A GAMING PC", 14, Color.WHITE, true);
+        cpuSpinner = addChoiceSpinner(clubPanel, new String[]{"Core Spark", "Nova 5", "Comet 7"});
+        gpuSpinner = addChoiceSpinner(clubPanel, new String[]{"Pixel 4060", "Orbit RX", "Comet RTX"});
+        coolingSpinner = addChoiceSpinner(clubPanel, new String[]{"Air cooler", "Quiet tower", "Blue-loop liquid"});
+        Button assemblePc = actionButton("Assemble this PC ($200)");
+        clubPanel.addView(assemblePc, matchWrap());
+        assemblePc.setOnClickListener(view -> {
+            if (score < 200) {
+                clubFeedbackView.setText("You need $200 for the parts. Finish repairs or serve customers to earn more.");
+                return;
+            }
+            score -= 200;
+            pcLevel++;
+            saveProgress();
+            updateStats();
+            clubFeedbackView.setText("Built a level " + pcLevel + " PC with " + cpuSpinner.getSelectedItem()
+                + ", " + gpuSpinner.getSelectedItem() + ", and " + coolingSpinner.getSelectedItem() + ".");
+        });
+        page.addView(clubPanel, matchWrap());
+
+        crashPanel = makePanel();
+        addText(crashPanel, "QUALITY CONTROL", 12, Color.rgb(146, 168, 215), true);
+        addText(crashPanel, "Crash-test lab", 23, Color.WHITE, true);
+        addText(crashPanel, "Try a pretend durability test. The tests only happen in the game.", 14, MUTED, false);
+        testPhoneView = addText(crashPanel, "📱  READY", 24, GREEN, true);
+        crashFeedbackView = addText(crashPanel, "Pick a test to see how the phone holds up.", 14, MUTED, false);
+        addTestButton(crashPanel, "Drop test", "Drop test", 72);
+        addTestButton(crashPanel, "Splash test", "Splash test", 58);
+        addTestButton(crashPanel, "Squeeze test", "Squeeze test", 48);
+        page.addView(crashPanel, matchWrap());
+
+        phonePanel = makePanel();
+        addText(phonePanel, "DEVICE SIMULATOR", 12, Color.rgb(146, 168, 215), true);
+        addText(phonePanel, "Turn it on and use it", 23, Color.WHITE, true);
+        addText(phonePanel, "Tap an app on your own simulated phone.", 14, MUTED, false);
+        addText(phonePanel, "09:41     ◉  ◉  ▰", 22, Color.WHITE, true).setGravity(Gravity.CENTER);
+        addText(phonePanel, "Choose an app:", 14, MUTED, false);
+        String[] apps = {"Camera", "Messages", "Music", "Settings", "Games", "Browser"};
+        for (int i = 0; i < apps.length; i += 2) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for (int j = i; j < Math.min(i + 2, apps.length); j++) {
+                String app = apps[j];
+                Button appButton = actionButton(app);
+                LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(0, dp(52), 1);
+                buttonParams.setMargins(dp(4), dp(4), dp(4), dp(4));
+                row.addView(appButton, buttonParams);
+                appButton.setOnClickListener(view -> phoneFeedbackView.setText(app + " opened on " + selectedModel() + "."));
+            }
+            phonePanel.addView(row, matchWrap());
+        }
+        phoneFeedbackView = addText(phonePanel, "Phone ready.", 14, GREEN, false);
+        page.addView(phonePanel, matchWrap());
+
+        adminPanel = makePanel();
+        addText(adminPanel, "LOCAL OWNER TOOLS", 12, Color.rgb(146, 168, 215), true);
+        addText(adminPanel, "Make the game yours", 23, Color.WHITE, true);
+        addText(adminPanel, "Testing and customization are saved on this device. This is not a secure account system.", 13, Color.rgb(243, 203, 120), false);
+        moneyInput = inputField("100", false);
+        adminPanel.addView(moneyInput, matchWrap());
+        addAdminButton(adminPanel, "Add shop money", () -> {
+            int amount = readPositiveInteger(moneyInput);
+            if (amount < 1) {
+                adminFeedbackView.setText("Enter a whole number above zero.");
+                return;
+            }
+            score += amount;
+            saveProgress();
+            updateStats();
+            adminFeedbackView.setText("Added $" + amount + " to the shop.");
+        });
+
+        modelInput = inputField("Phone model name", false);
+        adminPanel.addView(modelInput, matchWrap());
+        addAdminButton(adminPanel, "Add phone model", () -> {
+            String name = modelInput.getText().toString().trim();
+            if (name.isEmpty() || containsIgnoreCase(phoneModels, name)) {
+                adminFeedbackView.setText(name.isEmpty() ? "Type a model name." : "That model already exists.");
+                return;
+            }
+            phoneModels.add(name);
+            Set<String> savedModels = new HashSet<>(prefs.getStringSet("custom_models", new HashSet<>()));
+            savedModels.add(name);
+            prefs.edit().putStringSet("custom_models", savedModels).apply();
+            refreshSpinners();
+            modelSpinner.setSelection(phoneModels.size() - 1);
+            modelInput.setText("");
+            adminFeedbackView.setText(name + " is ready to use.");
+        });
+
+        jobInput = inputField("Repair job name", false);
+        adminPanel.addView(jobInput, matchWrap());
+        componentSpinner = new Spinner(this);
+        ArrayAdapter<String> componentAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, COMPONENTS);
+        componentAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        componentSpinner.setAdapter(componentAdapter);
+        adminPanel.addView(componentSpinner, matchWrap());
+        rewardInput = inputField("Job reward", false);
+        rewardInput.setText("75");
+        adminPanel.addView(rewardInput, matchWrap());
+        addAdminButton(adminPanel, "Create repair job", () -> {
+            String name = jobInput.getText().toString().trim();
+            int reward = readPositiveInteger(rewardInput);
+            if (name.isEmpty() || reward < 1) {
+                adminFeedbackView.setText("Enter a job name and a whole-number reward above zero.");
+                return;
+            }
+            String component = COMPONENT_CODES[componentSpinner.getSelectedItemPosition()];
+            int customIndex = prefs.getInt("custom_job_count", 0);
+            prefs.edit().putInt("custom_job_count", customIndex + 1)
+                .putString("custom_job_name_" + customIndex, name)
+                .putString("custom_job_component_" + customIndex, component)
+                .putInt("custom_job_reward_" + customIndex, reward).apply();
+            Repair custom = makeCustomRepair(name, component, reward);
+            availableRepairs.add(custom);
+            refreshSpinners();
+            jobSpinner.setSelection(availableRepairs.size() - 1);
+            jobInput.setText("");
+            adminFeedbackView.setText("Added \"" + name + "\" to your shop jobs.");
+        });
+
+        roomInput = inputField("Room name", false);
+        roomInput.setText(roomName);
+        adminPanel.addView(roomInput, matchWrap());
+        addAdminButton(adminPanel, "Save room name", () -> {
+            String name = roomInput.getText().toString().trim();
+            if (name.isEmpty()) {
+                adminFeedbackView.setText("Type a name for your room.");
+                return;
+            }
+            roomName = name;
+            prefs.edit().putString("room_name", name).apply();
+            clubNameView.setText(name);
+            adminFeedbackView.setText("Room renamed to " + name + ".");
+        });
+
+        redeemInput = inputField("Redeem code", false);
+        redeemInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        adminPanel.addView(redeemInput, matchWrap());
+        addAdminButton(adminPanel, "Redeem code (990 gives $1)", () -> {
+            if (!"990".equals(redeemInput.getText().toString().trim())) {
+                adminFeedbackView.setText("That code didn't work.");
+            } else if (redeemed990) {
+                adminFeedbackView.setText("You already redeemed 990. The joke is one-time only!");
+            } else {
+                redeemed990 = true;
+                score += 1;
+                prefs.edit().putBoolean("redeemed_990", true).apply();
+                saveProgress();
+                updateStats();
+                adminFeedbackView.setText("Redeemed! You got a whole $1. Big spender!");
+            }
+        });
+        adminFeedbackView = addText(adminPanel, "", 14, GREEN, false);
+        page.addView(adminPanel, matchWrap());
+    }
+
+    private LinearLayout makeRoomScene() {
+        FrameLayout scene = new FrameLayout(this);
+        scene.setBackground(background(Color.rgb(22, 38, 67), 16, Color.rgb(59, 74, 105)));
+        TextView desk = new TextView(this);
+        desk.setText("🪑");
+        desk.setTextSize(36);
+        desk.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams deskParams = new FrameLayout.LayoutParams(dp(75), dp(75), Gravity.BOTTOM | Gravity.END);
+        scene.addView(desk, deskParams);
+        clubComputerView = new LaptopDiagramView(this);
+        clubComputerView.setStatus("GAMING PC  ·  LEVEL " + pcLevel);
+        clubComputerView.setProgress(100);
+        FrameLayout.LayoutParams pcParams = new FrameLayout.LayoutParams(dp(230), dp(145), Gravity.CENTER);
+        scene.addView(clubComputerView, pcParams);
+        return wrapWithPadding(scene, 8);
+    }
+
+    private LinearLayout wrapWithPadding(View view, int padding) {
+        LinearLayout wrapper = new LinearLayout(this);
+        wrapper.setGravity(Gravity.CENTER);
+        wrapper.setPadding(dp(padding), dp(padding), dp(padding), dp(padding));
+        wrapper.addView(view, new LinearLayout.LayoutParams(-1, -1));
+        return wrapper;
+    }
+
+    private void addTestButton(LinearLayout panel, String label, String testName, int chance) {
+        Button button = actionButton(label);
+        panel.addView(button, matchWrap());
+        button.setOnClickListener(view -> {
+            boolean passed = random.nextInt(100) < chance;
+            testPhoneView.setText(passed ? "📱  PASSED ✓" : "📱  DAMAGE!");
+            crashFeedbackView.setText(passed
+                ? testName + " passed! The simulated phone held up."
+                : testName + " found a weak spot. Try another repair or model.");
+            crashFeedbackView.setTextColor(passed ? GREEN : Color.rgb(255, 154, 154));
+        });
+    }
+
+    private void addAdminButton(LinearLayout panel, String label, Runnable action) {
+        Button button = actionButton(label);
+        LinearLayout.LayoutParams params = matchWrap();
+        params.topMargin = dp(7);
+        params.bottomMargin = dp(8);
+        panel.addView(button, params);
+        button.setOnClickListener(view -> action.run());
+    }
+
+    private LinearLayout makePanel() {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(18), dp(18), dp(18), dp(22));
+        panel.setBackground(background(Color.rgb(24, 34, 58), 18, Color.rgb(48, 61, 92)));
+        return panel;
+    }
+
+    private Button actionButton(String label) {
+        Button button = new Button(this);
+        button.setText(label);
+        button.setTextColor(Color.WHITE);
+        button.setAllCaps(false);
+        button.setTextSize(14);
+        button.setBackground(background(Color.rgb(32, 44, 71), 11, Color.rgb(59, 74, 105)));
+        return button;
+    }
+
+    private Spinner addChoiceSpinner(LinearLayout parent, String[] choices) {
+        Spinner spinner = new Spinner(this);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, choices);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+        parent.addView(spinner, matchWrap());
+        return spinner;
+    }
+
+    private EditText inputField(String hint, boolean numeric) {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setTextColor(Color.WHITE);
+        input.setHintTextColor(MUTED);
+        input.setHint(hint);
+        input.setPadding(dp(12), dp(8), dp(12), dp(8));
+        input.setBackground(background(Color.rgb(16, 25, 43), 10, Color.rgb(59, 74, 105)));
+        if (numeric) input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        return input;
+    }
+
+    private void showPanelFor(String name) {
+        LinearLayout selected;
+        switch (name) {
+            case "Teardown": selected = workshopPanel; break;
+            case "Club": selected = clubPanel; break;
+            case "Crash tests": selected = crashPanel; break;
+            case "Use phone": selected = phonePanel; break;
+            case "Owner": selected = adminPanel; break;
+            default: selected = shopPanel;
+        }
+        showPanel(selected);
+    }
+
+    private void showPanel(LinearLayout selected) {
+        shopPanel.setVisibility(selected == shopPanel ? View.VISIBLE : View.GONE);
+        workshopPanel.setVisibility(selected == workshopPanel ? View.VISIBLE : View.GONE);
+        clubPanel.setVisibility(selected == clubPanel ? View.VISIBLE : View.GONE);
+        crashPanel.setVisibility(selected == crashPanel ? View.VISIBLE : View.GONE);
+        phonePanel.setVisibility(selected == phonePanel ? View.VISIBLE : View.GONE);
+        adminPanel.setVisibility(selected == adminPanel ? View.VISIBLE : View.GONE);
+    }
+
+    private void refreshSpinners() {
+        if (modelSpinner != null) {
+            ArrayList<String> visibleModels = new ArrayList<>();
+            java.util.Collections.addAll(visibleModels, DEFAULT_MODELS);
+            visibleModels.addAll(phoneModels);
+            ArrayAdapter<String> modelsAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, visibleModels);
+            modelsAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            int oldSelection = modelSpinner.getSelectedItemPosition();
+            modelSpinner.setAdapter(modelsAdapter);
+            if (oldSelection >= 0 && oldSelection < visibleModels.size()) modelSpinner.setSelection(oldSelection);
+            modelSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    if (modelNameView != null) modelNameView.setText("Selected: " + parent.getItemAtPosition(position));
+                }
+                @Override public void onNothingSelected(AdapterView<?> parent) {}
+            });
+        }
+        if (jobSpinner != null) {
+            ArrayList<String> labels = new ArrayList<>();
+            for (Repair item : availableRepairs) labels.add(item.issue + "  ·  $" + item.reward);
+            ArrayAdapter<String> jobsAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, labels);
+            jobsAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            int oldSelection = jobSpinner.getSelectedItemPosition();
+            jobSpinner.setAdapter(jobsAdapter);
+            if (oldSelection >= 0 && oldSelection < labels.size()) jobSpinner.setSelection(oldSelection);
+        }
+    }
+
+    private void loadSavedContent() {
+        Set<String> savedModels = prefs.getStringSet("custom_models", new HashSet<>());
+        phoneModels.addAll(savedModels);
+        int jobCount = prefs.getInt("custom_job_count", 0);
+        for (int i = 0; i < jobCount; i++) {
+            String name = prefs.getString("custom_job_name_" + i, "");
+            String component = prefs.getString("custom_job_component_" + i, "screen");
+            int reward = prefs.getInt("custom_job_reward_" + i, 75);
+            if (!name.isEmpty() && reward > 0) availableRepairs.add(makeCustomRepair(name, component, reward));
+        }
+    }
+
+    private Repair makeCustomRepair(String name, String component, int reward) {
+        Repair template = REPAIR_TEMPLATES[0];
+        if ("battery".equals(component)) template = REPAIR_TEMPLATES[1];
+        else if ("charging".equals(component)) template = REPAIR_TEMPLATES[2];
+        else if ("rom".equals(component)) template = REPAIR_TEMPLATES[3];
+        return new Repair(name, "A custom repair job. Follow the steps and test the phone carefully.",
+            component, template.laptop, reward, template.steps);
+    }
+
+    private boolean containsIgnoreCase(ArrayList<String> values, String value) {
+        for (String item : values) if (item.equalsIgnoreCase(value)) return true;
+        return false;
+    }
+
+    private int readPositiveInteger(EditText input) {
+        try {
+            int value = Integer.parseInt(input.getText().toString().trim());
+            return value > 0 ? value : -1;
+        } catch (NumberFormatException exception) {
+            return -1;
+        }
+    }
+
+    private String selectedModel() {
+        Object selected = modelSpinner == null ? null : modelSpinner.getSelectedItem();
+        return selected == null ? DEFAULT_MODELS[0] : selected.toString();
+    }
+
+    private void saveProgress() {
+        prefs.edit()
+            .putInt("money", score)
+            .putInt("fixed_count", fixedCount)
+            .putInt("club_customers", clubCustomers)
+            .putInt("club_income", clubIncome)
+            .putInt("pc_level", pcLevel)
+            .putString("room_name", roomName)
+            .apply();
+    }
+
+    private void updateStats() {
+        if (scoreView != null) scoreView.setText("$" + score);
+        if (fixedCountView != null) fixedCountView.setText("Phones fixed: " + fixedCount);
+        if (clubNameView != null) clubNameView.setText(roomName);
+        if (pcLevelView != null) pcLevelView.setText("Gaming PC level: " + pcLevel);
+        if (clubCustomersView != null) clubCustomersView.setText("Customers served: " + clubCustomers);
+        if (clubIncomeView != null) clubIncomeView.setText("Room income: $" + clubIncome);
+        if (clubComputerView != null) clubComputerView.setStatus("GAMING PC  ·  LEVEL " + pcLevel);
+    }
+
+    private void loadRepair() {
+        repair = availableRepairs.get(random.nextInt(availableRepairs.size()));
+        prepareRepair(repair);
+    }
+
+    private void prepareRepair(Repair selectedRepair) {
+        repair = selectedRepair;
         stepIndex = 0;
 
         customerView.setText("CUSTOMER " + (fixedCount + 1));
         issueView.setText(repair.issue);
         descriptionView.setText(repair.description);
+        modelNameView.setText("Selected: " + selectedModel());
         phoneView.setComponent(repair.component);
         laptopDevice.setVisibility(repair.laptop ? View.VISIBLE : View.GONE);
         usbCableView.setVisibility(repair.laptop ? View.VISIBLE : View.GONE);
@@ -312,7 +822,8 @@ public class MainActivity extends Activity {
     private void finishRepair() {
         score += repair.reward;
         fixedCount++;
-        scoreView.setText("$" + score);
+        saveProgress();
+        updateStats();
         customerView.setText("REPAIR COMPLETE!");
         stepCountView.setText("GREAT JOB");
         stepTitleView.setText("Phone fixed!");
@@ -322,7 +833,6 @@ public class MainActivity extends Activity {
         laptopView.setProgress(100);
         feedbackView.setText("You earned $" + repair.reward + "!");
         feedbackView.setTextColor(GREEN);
-        fixedCountView.setText("Phones fixed: " + fixedCount);
         toolsLayout.removeAllViews();
         nextButton.setVisibility(View.VISIBLE);
     }
