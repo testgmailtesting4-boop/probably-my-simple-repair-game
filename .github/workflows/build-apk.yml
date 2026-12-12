@@ -29,14 +29,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: "8.5"
-          cache-disabled: true
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
           cmdline-tools-version: "15859902"
           packages: "platform-tools platforms;android-34 build-tools;34.0.0"
       - name: Build debug APK
-        run: gradle -p android assembleDebug
+        run: |
+          set -e
+          for attempt in 1 2 3 4 5; do
+            echo "APK build attempt $attempt"
+            if gradle --no-daemon -p android assembleDebug; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 5 ]; then
+              echo "Gradle dependency download failed; retrying in 45 seconds..."
+              sleep 45
+            fi
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: fix-it-phone-shop-apk
