@@ -1,6 +1,6 @@
 # Fix-It Workshop
 
-A phone-repair workshop game. Choose phone models, take apart devices, repair customer phones, build club gaming PCs, run pretend crash tests, and try the simulated phone OS.
+A phone-repair workshop game with a mobile-style home screen, repair service, PlayTube test videos, and a free-mode phone simulator. Choose phone models, repair customer devices, build club gaming PCs, and run pretend durability tests.
 
 The game includes a detailed phone-parts view, a laptop workstation for custom-ROM jobs, and a computer-club room to build up. In the local owner panel, add test money, create phone models and repair jobs, and rename your room. Redeem code `990` once for a joke reward of $1.
 
@@ -14,7 +14,7 @@ Open [`index.html`](index.html) in a web browser. No installation or extra downl
 
 1. Choose a phone and repair job in the shop.
 2. Read each repair step and tap the right tool.
-3. Use the other tabs to run tests, serve computer-club customers, and try the phone simulator.
+3. Use PlayTube to replay test clips for one-time rewards, or visit Free mode to switch on a simulated phone and try its camera, messages, music, settings, games, and repair-guide browser.
 
 The browser version works on phones and computers. The Android APK uses a native Java version of the game.
 

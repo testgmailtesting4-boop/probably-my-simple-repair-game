@@ -469,8 +469,128 @@
     .admin-note { color: #f3cb78 !important; }
     .admin-divider { margin: 22px 0; border: 0; border-top: 1px solid #34415d; }
 
+    :root {
+      --accent: #d7f44d;
+      background: #0c0f12;
+      color: #f3f4f2;
+    }
+
+    body {
+      padding: 18px 14px 105px;
+      background: radial-gradient(ellipse at 50% -20%, #18212a 0, transparent 56%), #0c0f12;
+    }
+    .app { width: min(100%, 700px); padding-bottom: 12px; }
+    .brand-icon { border-radius: 50%; background: #e83232; border-color: #e83232; }
+    .wallet, .panel, .feature-card, .step-box, .nav-button, .tool {
+      border-color: #292c30;
+      background: #17191c;
+    }
+    .wallet strong { color: var(--accent); }
+    .page-panel { border-radius: 28px; }
+    .feature-card { border-radius: 22px; }
+    .primary-button, .next-button { background: var(--accent); color: #11140b; border-radius: 18px; }
+    .primary-button:hover, .next-button:hover { background: #e2fb66; }
+    .nav-button[aria-current="page"] { border-color: #59642d; background: #30391c; color: var(--accent); }
+    .bottom-nav {
+      position: fixed;
+      z-index: 10;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      left: 50%;
+      display: flex;
+      width: min(700px, calc(100vw - 24px));
+      gap: 2px;
+      padding: 7px;
+      border: 1px solid #55585c;
+      border-radius: 30px;
+      background: #17191cf2;
+      box-shadow: 0 8px 32px #000b;
+      transform: translateX(-50%);
+      backdrop-filter: blur(14px);
+    }
+    .bottom-nav .nav-button {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 56px;
+      padding: 6px 3px;
+      border-color: transparent;
+      border-radius: 24px;
+      background: transparent;
+      font-size: 11px;
+      line-height: 1.15;
+      white-space: normal;
+    }
+    .dashboard-status {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      margin: 0 0 18px;
+      padding: 14px;
+      border: 1px solid #292c30;
+      border-radius: 24px;
+      background: #17191c;
+    }
+    .dashboard-status strong { color: var(--accent); font-size: 21px; }
+    .progress-track, .battery-track { height: 7px; overflow: hidden; border-radius: 8px; background: #303236; }
+    .progress-track span, .battery-track span { display: block; width: 42%; height: 100%; border-radius: inherit; background: var(--accent); }
+    .dashboard-hero {
+      margin: 0 0 18px;
+      padding: 24px 20px;
+      border-radius: 25px;
+      background: linear-gradient(115deg, #343d43, #241a1e);
+    }
+    .dashboard-hero h2 { margin: 0; letter-spacing: .04em; }
+    .dashboard-hero strong { color: var(--accent); }
+    .phone-os {
+      position: relative;
+      width: min(100%, 330px);
+      min-height: 480px;
+      padding: 18px;
+      border: 8px solid #33383d;
+      border-radius: 38px;
+      background: linear-gradient(155deg, #213447, #151d2b 60%, #292337);
+    }
+    .phone-os-top { font-size: 12px; }
+    .phone-os-clock { margin: 44px 0 10px; font-size: 50px; }
+    .phone-os-date { margin-bottom: 35px; color: #dce5f5; text-align: center; }
+    .phone-app { min-height: 70px; border: 0; border-radius: 18px; background: #ffffff22; }
+    .phone-home-indicator { width: 95px; height: 4px; margin: 22px auto 0; border-radius: 8px; background: #ffffffb0; }
+    .phone-controls, .phone-app-toolbar { display: flex; justify-content: center; gap: 9px; flex-wrap: wrap; }
+    .phone-app-screen { min-height: 300px; padding: 16px; border-radius: 20px; background: #111923d9; color: #f3f4f2; }
+    .phone-app-screen h3 { margin: 0 0 12px; }
+    .phone-app-screen p { color: #d0d5df; }
+    .phone-app-screen .field { margin: 7px 0; }
+    .phone-off { display: grid; min-height: 360px; place-items: center; color: #aab5cd; text-align: center; }
+    .phone-power-button {
+      min-height: 42px;
+      padding: 8px 14px;
+      border: 1px solid #4a4e52;
+      border-radius: 12px;
+      background: #202327;
+      color: #f3f4f2;
+      cursor: pointer;
+    }
+    .video-card { margin: 16px 0; padding: 12px; border: 1px solid #292c30; border-radius: 22px; background: #17191c; }
+    .video-thumb {
+      display: grid;
+      min-height: 190px;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #27252d, #402220);
+      color: #ffd938;
+      font-size: clamp(24px, 7vw, 48px);
+      font-weight: 900;
+      text-align: center;
+      text-shadow: 2px 3px #000;
+    }
+    .video-card h3 { margin: 12px 0 4px; }
+    .video-meta { margin: 0 0 12px; color: #aab0b8; font-size: 13px; }
+    .reward-badge { display: inline-block; padding: 5px 10px; border-radius: 9px; background: #16a65a; color: white; font-weight: 800; }
+
     @media (max-width: 620px) {
       body { padding: 16px 12px 30px; }
+      body { padding-bottom: 105px; }
       header { margin-bottom: 17px; }
       .layout { grid-template-columns: 1fr; }
       .side-panel { order: 2; }
@@ -482,6 +602,9 @@
       .feature-grid { grid-template-columns: 1fr; }
       .club-pc { width: 145px; }
       .club-desk { width: 84px; }
+      .bottom-nav { width: calc(100vw - 20px); }
+      .bottom-nav .nav-button { font-size: 10px; }
+      .video-thumb { min-height: 170px; }
     }
   </style>
 </head>
@@ -501,20 +624,27 @@
       </div>
     </header>
 
-    <nav class="game-nav" aria-label="Game areas">
-      <button class="nav-button" type="button" data-page="shop-page" aria-current="page">🏪 Shop</button>
-      <button class="nav-button" type="button" data-page="workshop-page">🔧 Teardown</button>
-      <button class="nav-button" type="button" data-page="club-page">🖥️ Computer club</button>
-      <button class="nav-button" type="button" data-page="crash-page">🧪 Crash tests</button>
-      <button class="nav-button" type="button" data-page="phone-page">📱 Use phone</button>
-      <button class="nav-button" type="button" data-page="admin-page">⚙️ Owner tools</button>
+    <nav class="game-nav bottom-nav" aria-label="Game areas">
+      <button class="nav-button" type="button" data-page="shop-page" aria-current="page">⌂<br>Home</button>
+      <button class="nav-button" type="button" data-page="workshop-page">🔧<br>Service</button>
+      <button class="nav-button" type="button" data-page="playtube-page">▶<br>PlayTube</button>
+      <button class="nav-button" type="button" data-page="phone-page">▯<br>Free mode</button>
+      <button class="nav-button" type="button" data-page="admin-page">☷<br>Settings</button>
     </nav>
 
     <main>
       <section class="panel page-panel game-page" id="shop-page">
-        <p class="customer-label">YOUR REPAIR SHOP</p>
-        <h2 class="page-heading">Pick a phone. Make it work again.</h2>
-        <p class="page-intro">Choose a model and a repair job, then take the phone apart one careful step at a time.</p>
+        <div class="dashboard-status">
+          <div><strong>Technician</strong><div class="progress-track"><span></span></div><small class="muted" id="dashboard-level">Level 1 · 0 repairs</small></div>
+          <strong id="dashboard-money">$0</strong>
+        </div>
+        <div class="dashboard-hero">
+          <p class="customer-label">FIX-IT WORKSHOP</p>
+          <h2 class="page-heading">MOBILE REPAIR SIMULATOR</h2>
+          <p class="page-intro">Buy, repair, use, and test your own phones.</p>
+        </div>
+        <h2 class="page-heading">Your next job</h2>
+        <p class="page-intro">Choose a device and get it working again.</p>
         <div class="feature-grid">
           <div class="feature-card">
             <strong>📱 Phone model</strong>
@@ -533,12 +663,16 @@
             </div>
           </div>
         </div>
-        <button class="primary-button" id="start-job" type="button">Start repair</button>
-        <div class="feature-grid" style="margin-top:18px">
-          <div class="feature-card"><strong>🔩 Full teardown</strong><p>See the battery, cameras, board, cables, and charging port on the bench.</p></div>
-          <div class="feature-card"><strong>💻 Custom ROM jobs</strong><p>Back up data, connect the phone to a laptop, install a system, and check the boot.</p></div>
-          <div class="feature-card"><strong>🏁 Test lab</strong><p>Put repaired phones through drop, splash, or squeeze tests.</p></div>
-          <div class="feature-card"><strong>🎮 Computer club</strong><p>Build your room, serve customers, and earn shop money.</p></div>
+        <button class="primary-button" id="start-job" type="button">🔧 Start repair</button>
+        <div class="feature-card" style="margin-top:16px">
+          <strong>📘 Tutorial</strong>
+          <p>Learn to open, repair, and test your first phone.</p>
+          <button class="tool" id="tutorial-button" type="button">Start the 3-minute tutorial</button>
+        </div>
+        <div class="feature-grid" style="margin-top:14px">
+          <button class="feature-card tool" id="club-shortcut" type="button"><strong>🖥️ Computer Club</strong><p>Serve customers and build a PC.</p></button>
+          <button class="feature-card tool" id="crash-shortcut" type="button"><strong>🧪 Durability tests</strong><p>Try a drop, splash, or squeeze test.</p></button>
+          <button class="feature-card tool" id="owner-shortcut" type="button"><strong>⚙️ Settings</strong><p>Customize your local game.</p></button>
         </div>
       </section>
 
@@ -686,23 +820,47 @@
         <p class="feedback-box" id="crash-feedback" role="status">Pick a test to see how the phone holds up.</p>
       </section>
 
+      <section class="panel page-panel game-page" id="playtube-page" hidden>
+        <p class="customer-label">PLAYTUBE STUDIO</p>
+        <h2 class="page-heading">Film a new video</h2>
+        <p class="page-intro">Buy a phone and put it through a crash test. These are pretend in-game tests.</p>
+        <button class="primary-button" id="film-video" type="button">🔴 Film a crash-test video</button>
+        <div id="playtube-feed"></div>
+        <p class="feedback-box" id="playtube-feedback" role="status">Pick a video to replay its durability test.</p>
+      </section>
+
       <section class="panel page-panel game-page" id="phone-page" hidden>
-        <p class="customer-label">DEVICE SIMULATOR</p>
-        <h2 class="page-heading">Turn it on and use it</h2>
-        <p class="page-intro">Your repaired phone starts up. Tap an app to try it.</p>
-        <div class="phone-os" id="phone-simulator">
-          <div class="phone-os-top"><span id="os-model-name">FIX-IT OS</span><span>◉ ◉ ▰</span></div>
-          <div class="phone-os-clock" id="os-clock">09:41</div>
-          <div class="phone-apps">
-            <button class="phone-app" data-app="Camera" type="button">📷<span>Camera</span></button>
-            <button class="phone-app" data-app="Messages" type="button">💬<span>Messages</span></button>
-            <button class="phone-app" data-app="Music" type="button">🎵<span>Music</span></button>
-            <button class="phone-app" data-app="Settings" type="button">⚙️<span>Settings</span></button>
-            <button class="phone-app" data-app="Games" type="button">🎮<span>Games</span></button>
-            <button class="phone-app" data-app="Browser" type="button">🌐<span>Browser</span></button>
-          </div>
+        <p class="customer-label">FREE MODE · PRACTICE WITHOUT DEADLINES</p>
+        <h2 class="page-heading">Switch on and use it</h2>
+        <p class="page-intro">Choose any model and explore its simulated phone. Nothing here changes a real device.</p>
+        <div class="form-row">
+          <label for="free-model-select">Device</label>
+          <select class="field" id="free-model-select"></select>
         </div>
-        <p class="feedback-box" id="phone-feedback" role="status">Choose an app on the phone.</p>
+        <div class="phone-os" id="phone-simulator">
+          <div class="phone-os-top"><span id="os-model-name">FIX-IT OS</span><span><span id="phone-clock">09:41</span> ◉ ◉ ▰</span></div>
+          <div id="phone-home-screen">
+            <div class="phone-os-clock" id="os-clock">09:41</div>
+            <div class="phone-os-date">Monday · Workshop day</div>
+            <div class="phone-apps">
+              <button class="phone-app" data-app="Camera" type="button">📷<span>Camera</span></button>
+              <button class="phone-app" data-app="Messages" type="button">💬<span>Messages</span></button>
+              <button class="phone-app" data-app="Music" type="button">🎵<span>Music</span></button>
+              <button class="phone-app" data-app="Settings" type="button">⚙️<span>Settings</span></button>
+              <button class="phone-app" data-app="Games" type="button">🎮<span>Games</span></button>
+              <button class="phone-app" data-app="Browser" type="button">🌐<span>Browser</span></button>
+            </div>
+          </div>
+          <div id="phone-app-view" class="phone-app-screen" hidden></div>
+          <div id="phone-power-off" class="phone-off" hidden><div><strong>Phone is switched off</strong><p>Press the power button to start it.</p></div></div>
+          <div class="phone-home-indicator" aria-hidden="true"></div>
+        </div>
+        <div class="phone-controls">
+          <button class="phone-power-button" id="phone-power" type="button">⏻ Switch off</button>
+          <button class="phone-power-button" id="phone-home" type="button">⌂ Home</button>
+          <button class="phone-power-button" id="phone-back" type="button" hidden>← Back</button>
+        </div>
+        <p class="feedback-box" id="phone-feedback" role="status">Phone ready. Tap an app.</p>
       </section>
 
       <section class="panel page-panel game-page" id="admin-page" hidden>
@@ -841,7 +999,8 @@
         models: [],
         jobs: [],
         roomName: "Computer Club",
-        redeemed990: false
+        redeemed990: false,
+        watchedClips: []
       };
       const savedText = localStorage.getItem(storageKey);
       if (!savedText) return defaults;
@@ -858,7 +1017,8 @@
           models: Array.isArray(saved.models) ? saved.models.filter((item) => typeof item === "string") : [],
           jobs: Array.isArray(saved.jobs) ? saved.jobs.filter((item) => item && typeof item.name === "string") : [],
           roomName: typeof saved.roomName === "string" ? saved.roomName : defaults.roomName,
-          redeemed990: saved.redeemed990 === true
+          redeemed990: saved.redeemed990 === true,
+          watchedClips: Array.isArray(saved.watchedClips) ? saved.watchedClips.filter((item) => typeof item === "string") : []
         };
       } catch (error) {
         console.error("Could not read the saved game:", error);
@@ -870,6 +1030,17 @@
     const models = [...defaultModels, ...state.models];
     let activeRepair = repairTemplates[0];
     let stepIndex = 0;
+    let phonePoweredOn = true;
+    let activePhoneApp = "";
+    let gameTaps = 0;
+    let messageCount = 0;
+    let musicPlaying = false;
+    let phoneBattery = 100;
+    const videoClips = [
+      { id: "volcano", title: "Threw the Aster One into a volcano", model: "Aster One", test: "squeeze", reward: 16, thumbnail: "INTO THE CRATER!" },
+      { id: "floor", title: "Dropped the Orbit Mini from floor 2 — smashed", model: "Orbit Mini", test: "drop", reward: 16, thumbnail: "FLOOR 2!" },
+      { id: "smoke", title: "Can the Comet Pro survive the smoke test?", model: "Comet Pro", test: "splash", reward: 45, thumbnail: "SMOKE!" }
+    ];
 
     const elements = {
       score: document.querySelector("#score"),
@@ -904,7 +1075,19 @@
       testPhoneState: document.querySelector("#test-phone-state"),
       phoneFeedback: document.querySelector("#phone-feedback"),
       osModelName: document.querySelector("#os-model-name"),
-      adminFeedback: document.querySelector("#admin-feedback")
+      adminFeedback: document.querySelector("#admin-feedback"),
+      dashboardMoney: document.querySelector("#dashboard-money"),
+      dashboardLevel: document.querySelector("#dashboard-level"),
+      freeModelSelect: document.querySelector("#free-model-select"),
+      phoneHomeScreen: document.querySelector("#phone-home-screen"),
+      phoneAppView: document.querySelector("#phone-app-view"),
+      phonePowerOff: document.querySelector("#phone-power-off"),
+      phonePower: document.querySelector("#phone-power"),
+      phoneHome: document.querySelector("#phone-home"),
+      phoneBack: document.querySelector("#phone-back"),
+      playtubeFeed: document.querySelector("#playtube-feed"),
+      playtubeFeedback: document.querySelector("#playtube-feedback"),
+      testButtons: [...document.querySelectorAll(".crash-test")]
     };
 
     function saveState() {
@@ -945,6 +1128,9 @@
 
     function updateWallet() {
       elements.score.textContent = `$${state.money}`;
+      elements.dashboardMoney.textContent = `$${state.money}`;
+      const level = Math.floor(state.fixedCount / 3) + 1;
+      elements.dashboardLevel.textContent = `Level ${level} · ${state.fixedCount} repairs`;
       elements.repairsCompleted.textContent = `Phones fixed: ${state.fixedCount}`;
       elements.clubName.textContent = state.roomName;
       elements.pcLevel.textContent = state.pcLevel;
@@ -963,6 +1149,15 @@
       }
       if (models.includes(selectedModel)) elements.modelSelect.value = selectedModel;
 
+      const selectedFreeModel = elements.freeModelSelect.value;
+      elements.freeModelSelect.replaceChildren();
+      for (const model of models) {
+        const option = document.createElement("option");
+        option.value = model;
+        option.textContent = model;
+        elements.freeModelSelect.append(option);
+      }
+      if (models.includes(selectedFreeModel)) elements.freeModelSelect.value = selectedFreeModel;
       const selectedJob = elements.jobSelect.value;
       elements.jobSelect.replaceChildren();
       for (const job of getAllRepairs()) {
@@ -978,15 +1173,106 @@
     function updateModelLabel() {
       const model = elements.modelSelect.value || defaultModels[0];
       elements.selectedModelName.textContent = model;
-      elements.osModelName.textContent = model.toUpperCase();
+      elements.osModelName.textContent = (elements.freeModelSelect.value || model).toUpperCase();
+      renderPlayTubeFeed();
     }
 
     function showPage(pageId) {
       for (const page of elements.pages) page.hidden = page.id !== pageId;
+      const activeNavPage = {
+        "club-page": "shop-page",
+        "crash-page": "workshop-page",
+        "admin-page": "admin-page"
+      }[pageId] || pageId;
       for (const button of elements.navButtons) {
-        if (button.dataset.page === pageId) button.setAttribute("aria-current", "page");
+        if (button.dataset.page === activeNavPage) button.setAttribute("aria-current", "page");
         else button.removeAttribute("aria-current");
       }
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function renderPlayTubeFeed() {
+      elements.playtubeFeed.replaceChildren();
+      for (const clip of videoClips) {
+        const card = document.createElement("article");
+        card.className = "video-card";
+        const watched = state.watchedClips.includes(clip.id);
+        card.innerHTML = `
+          <div class="video-thumb">${escapeHtml(clip.thumbnail)}</div>
+          <p><span class="reward-badge">${watched ? "✓ Watched" : `+$${clip.reward}`}</span></p>
+          <h3>${escapeHtml(clip.title)}</h3>
+          <p class="video-meta">Workshop · Durability tests · 5.2K views</p>
+          <button class="tool" type="button" data-clip="${escapeHtml(clip.id)}">${watched ? "Replay test" : `Play test · earn $${clip.reward}`}</button>`;
+        elements.playtubeFeed.append(card);
+      }
+    }
+
+    function renderPhoneApp(appName) {
+      const model = escapeHtml(elements.freeModelSelect.value || defaultModels[0]);
+      const screens = {
+        Camera: `<h3>📷 Camera</h3><div style="display:grid;min-height:170px;place-items:center;border-radius:16px;background:linear-gradient(145deg,#29383b,#101517);font-size:38px">◉</div><p>Camera ready · ${phoneBattery}% battery</p><button class="primary-button phone-action" data-phone-action="shutter">Take photo</button>`,
+        Messages: `<h3>💬 Messages</h3><p id="message-log">You have ${messageCount} sent ${messageCount === 1 ? "message" : "messages"} on this practice phone.</p><input class="field" id="message-input" maxlength="120" placeholder="Write a message"><button class="primary-button phone-action" data-phone-action="send-message">Send</button>`,
+        Music: `<h3>🎵 Music player</h3><p>Workshop Mix · Practice Playlist</p><div style="margin:22px 0;font-size:42px;text-align:center">♫</div><button class="primary-button phone-action" data-phone-action="toggle-music">${musicPlaying ? "❚❚ Pause" : "▶ Play"}</button>`,
+        Settings: `<h3>⚙️ Settings</h3><p>${model} · Fix-It OS 1.0</p><p>Battery: ${phoneBattery}%</p><button class="tool phone-action" data-phone-action="toggle-wifi">Wi-Fi: ${phoneWifi ? "On" : "Off"}</button><button class="tool phone-action" data-phone-action="toggle-brightness">Brightness: ${phoneBright ? "Bright" : "Dim"}</button>`,
+        Games: `<h3>🎮 Pocket repair</h3><p>Tap the button to earn points in this tiny phone game.</p><p>Score: <strong id="game-score">${gameTaps}</strong></p><button class="primary-button phone-action" data-phone-action="tap-game">Tap to play</button>`,
+        Browser: `<h3>🌐 Workshop Browser</h3><p>Search your local phone guide.</p><form id="browser-search"><input class="field" id="browser-query" maxlength="80" placeholder="Search phone help"><button class="primary-button" type="submit">Search</button></form><p id="browser-results">Try searching for battery, screen, or camera.</p>`
+      };
+      activePhoneApp = appName;
+      elements.phoneHomeScreen.hidden = true;
+      elements.phoneAppView.hidden = false;
+      elements.phoneAppView.innerHTML = screens[appName];
+      elements.phoneBack.hidden = false;
+      elements.phoneFeedback.textContent = `${appName} opened on ${elements.freeModelSelect.value}.`;
+    }
+
+    let phoneWifi = true;
+    let phoneBright = true;
+
+    function showPhoneHome() {
+      activePhoneApp = "";
+      elements.phoneHomeScreen.hidden = false;
+      elements.phoneAppView.hidden = true;
+      elements.phoneAppView.replaceChildren();
+      elements.phoneBack.hidden = true;
+    }
+
+    function updatePhonePower() {
+      elements.phoneHomeScreen.hidden = !phonePoweredOn || Boolean(activePhoneApp);
+      elements.phoneAppView.hidden = !phonePoweredOn || !activePhoneApp;
+      elements.phonePowerOff.hidden = phonePoweredOn;
+      elements.phonePower.textContent = phonePoweredOn ? "⏻ Switch off" : "⏻ Switch on";
+      elements.phoneHome.disabled = !phonePoweredOn;
+      elements.phoneBack.disabled = !phonePoweredOn;
+      if (!phonePoweredOn) {
+        activePhoneApp = "";
+        elements.phoneAppView.hidden = true;
+        elements.phoneBack.hidden = true;
+      } else if (activePhoneApp) {
+        elements.phoneAppView.hidden = false;
+      } else {
+        elements.phoneHomeScreen.hidden = false;
+      }
+    }
+
+    function runDurabilityTest(testId, testName) {
+      const result = {
+        drop: ["Drop test", 0.72],
+        splash: ["Splash test", 0.58],
+        squeeze: ["Squeeze test", 0.48]
+      }[testId];
+      if (!result) return false;
+      const passed = Math.random() < result[1];
+      elements.testPhoneState.textContent = passed ? "PASSED ✓" : "DAMAGE!";
+      elements.crashFeedback.textContent = passed
+        ? `${testName || result[0]} passed! Your simulated phone held up.`
+        : `${testName || result[0]} found a weak spot. Try another repair or model.`;
+      elements.crashFeedback.className = `feedback-box ${passed ? "good" : "bad"}`;
+      return passed;
     }
 
     function prepareRepair(job) {
@@ -1090,8 +1376,25 @@
     for (const button of elements.navButtons) {
       button.addEventListener("click", () => showPage(button.dataset.page));
     }
+    document.querySelector("#club-shortcut").addEventListener("click", () => showPage("club-page"));
+    document.querySelector("#crash-shortcut").addEventListener("click", () => showPage("crash-page"));
+    document.querySelector("#owner-shortcut").addEventListener("click", () => showPage("admin-page"));
+    document.querySelector("#tutorial-button").addEventListener("click", () => {
+      elements.jobSelect.value = "screen";
+      startSelectedJob();
+      elements.feedback.textContent = "Tutorial: use the screwdriver, suction cup, new screen, then tester.";
+    });
+    document.querySelector("#film-video").addEventListener("click", () => {
+      showPage("crash-page");
+      elements.crashFeedback.textContent = "Recording studio ready. Pick a durability test to film a new clip.";
+      elements.crashFeedback.className = "feedback-box";
+    });
 
     elements.modelSelect.addEventListener("change", updateModelLabel);
+    elements.freeModelSelect.addEventListener("change", () => {
+      updateModelLabel();
+      if (activePhoneApp && phonePoweredOn) renderPhoneApp(activePhoneApp);
+    });
     elements.jobSelect.addEventListener("change", () => {
       const job = getAllRepairs().find((item) => item.id === elements.jobSelect.value);
       if (job) prepareRepair(job);
@@ -1133,28 +1436,111 @@
         `Built a level ${state.pcLevel} PC with ${document.querySelector("#pc-cpu").value}, ${document.querySelector("#pc-gpu").value}, and ${document.querySelector("#pc-cooling").value}.`;
     });
 
-    const testResults = {
-      drop: ["Drop test", 0.72],
-      splash: ["Splash test", 0.58],
-      squeeze: ["Squeeze test", 0.48]
-    };
-    for (const button of document.querySelectorAll(".crash-test")) {
+    for (const button of elements.testButtons) {
       button.addEventListener("click", () => {
-        const [name, chance] = testResults[button.dataset.test];
-        const passed = Math.random() < chance;
-        elements.testPhoneState.textContent = passed ? "PASSED ✓" : "DAMAGE!";
-        elements.crashFeedback.textContent = passed
-          ? `${name} passed! Your simulated phone held up.`
-          : `${name} found a weak spot. Try another repair or model.`;
-        elements.crashFeedback.className = `feedback-box ${passed ? "good" : "bad"}`;
+        runDurabilityTest(button.dataset.test);
       });
     }
-    for (const button of document.querySelectorAll(".phone-app")) {
-      button.addEventListener("click", () => {
-        elements.phoneFeedback.textContent = `${button.dataset.app} opened on ${elements.modelSelect.value}.`;
-      });
-    }
-
+    document.querySelector("#phone-home-screen").addEventListener("click", (event) => {
+      const button = event.target.closest(".phone-app");
+      if (!button || !phonePoweredOn) return;
+      renderPhoneApp(button.dataset.app);
+    });
+    elements.playtubeFeed.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-clip]");
+      if (!button) return;
+      const clip = videoClips.find((item) => item.id === button.dataset.clip);
+      if (!clip) return;
+      const alreadyWatched = state.watchedClips.includes(clip.id);
+      const modelIndex = models.indexOf(clip.model);
+      if (modelIndex !== -1) {
+        elements.modelSelect.value = clip.model;
+        elements.freeModelSelect.value = clip.model;
+        updateModelLabel();
+      }
+      runDurabilityTest(clip.test, clip.title);
+      if (!alreadyWatched) {
+        state.watchedClips.push(clip.id);
+        state.money += clip.reward;
+        saveState();
+        elements.playtubeFeedback.textContent = `Clip finished! +$${clip.reward} earned. This video can be replayed, but its reward is one-time.`;
+        elements.playtubeFeedback.className = "feedback-box good";
+      } else {
+        elements.playtubeFeedback.textContent = "Replayed! This clip's reward has already been collected.";
+        elements.playtubeFeedback.className = "feedback-box";
+      }
+      renderPlayTubeFeed();
+    });
+    document.querySelector("#phone-app-view").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-phone-action]");
+      if (!button) return;
+      switch (button.dataset.phoneAction) {
+        case "shutter":
+          phoneBattery = Math.max(0, phoneBattery - 1);
+          renderPhoneApp("Camera");
+          elements.phoneFeedback.textContent = "Photo saved to this simulated phone.";
+          break;
+        case "send-message": {
+          const input = document.querySelector("#message-input");
+          if (!input.value.trim()) {
+            input.focus();
+            return;
+          }
+          messageCount += 1;
+          renderPhoneApp("Messages");
+          elements.phoneFeedback.textContent = "Message sent in the local phone simulation.";
+          break;
+        }
+        case "toggle-music":
+          musicPlaying = !musicPlaying;
+          renderPhoneApp("Music");
+          break;
+        case "toggle-wifi":
+          phoneWifi = !phoneWifi;
+          renderPhoneApp("Settings");
+          break;
+        case "toggle-brightness":
+          phoneBright = !phoneBright;
+          renderPhoneApp("Settings");
+          break;
+        case "tap-game":
+          gameTaps += 1;
+          renderPhoneApp("Games");
+          break;
+        default:
+          break;
+      }
+    });
+    document.querySelector("#phone-app-view").addEventListener("submit", (event) => {
+      if (event.target.id !== "browser-search") return;
+      event.preventDefault();
+      const query = document.querySelector("#browser-query").value.trim();
+      const results = document.querySelector("#browser-results");
+      if (!query) {
+        results.textContent = "Type a search first.";
+        return;
+      }
+      const guide = {
+        battery: "Battery tip: check the connector and test with a known-good battery.",
+        screen: "Screen tip: disconnect the battery before lifting display flex cables.",
+        camera: "Camera tip: inspect the lens and reseat its connector."
+      };
+      const resultKey = Object.keys(guide).find((key) => query.toLowerCase().includes(key));
+      results.textContent = resultKey ? guide[resultKey] : `No local repair guide found for “${query}”.`;
+    });
+    elements.phonePower.addEventListener("click", () => {
+      phonePoweredOn = !phonePoweredOn;
+      updatePhonePower();
+      elements.phoneFeedback.textContent = phonePoweredOn ? "Phone is on and ready." : "Phone switched off.";
+    });
+    elements.phoneHome.addEventListener("click", () => {
+      if (!phonePoweredOn) return;
+      showPhoneHome();
+      elements.phoneFeedback.textContent = "Home screen.";
+    });
+    elements.phoneBack.addEventListener("click", () => {
+      if (phonePoweredOn) showPhoneHome();
+    });
     document.querySelector("#add-money").addEventListener("click", () => {
       const amount = Number(document.querySelector("#money-input").value);
       if (!Number.isSafeInteger(amount) || amount < 1) {

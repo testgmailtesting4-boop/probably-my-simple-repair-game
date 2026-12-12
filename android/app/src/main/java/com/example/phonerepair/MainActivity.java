@@ -26,9 +26,9 @@ import java.util.Random;
 import java.util.Set;
 
 public class MainActivity extends Activity {
-    private static final int BACKGROUND = Color.rgb(16, 23, 42);
-    private static final int MUTED = Color.rgb(183, 194, 216);
-    private static final int GREEN = Color.rgb(99, 217, 159);
+    private static final int BACKGROUND = Color.rgb(12, 15, 18);
+    private static final int MUTED = Color.rgb(183, 188, 194);
+    private static final int GREEN = Color.rgb(215, 244, 77);
 
     private static final String[] TOOLS = {
         "Screwdriver", "Suction cup", "Spudger", "New screen",
@@ -101,6 +101,8 @@ public class MainActivity extends Activity {
     private TextView crashFeedbackView;
     private TextView testPhoneView;
     private TextView phoneFeedbackView;
+    private TextView phoneAppContentView;
+    private TextView phoneDeviceView;
     private TextView adminFeedbackView;
     private TextView customerView;
     private TextView issueView;
@@ -115,8 +117,12 @@ public class MainActivity extends Activity {
     private LinearLayout clubPanel;
     private LinearLayout crashPanel;
     private LinearLayout phonePanel;
+    private LinearLayout phoneHomeGrid;
+    private LinearLayout phoneAppView;
+    private LinearLayout playTubePanel;
     private LinearLayout adminPanel;
     private Spinner modelSpinner;
+    private Spinner freeModelSpinner;
     private Spinner jobSpinner;
     private Spinner componentSpinner;
     private Spinner cpuSpinner;
@@ -144,6 +150,13 @@ public class MainActivity extends Activity {
     private int pcLevel = 1;
     private String roomName = "Computer Club";
     private boolean redeemed990;
+    private boolean phonePoweredOn = true;
+    private boolean musicPlaying;
+    private boolean phoneWifi = true;
+    private boolean phoneBrightness = true;
+    private int gameTaps;
+    private int messageCount;
+    private final Set<String> watchedClips = new HashSet<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -158,11 +171,16 @@ public class MainActivity extends Activity {
         pcLevel = prefs.getInt("pc_level", 1);
         roomName = prefs.getString("room_name", "Computer Club");
         redeemed990 = prefs.getBoolean("redeemed_990", false);
+        watchedClips.addAll(prefs.getStringSet("watched_clips", new HashSet<>()));
         availableRepairs.addAll(java.util.Arrays.asList(REPAIR_TEMPLATES));
         loadSavedContent();
 
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(BACKGROUND);
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
+        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
 
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
@@ -171,7 +189,6 @@ public class MainActivity extends Activity {
         scroll.addView(page);
 
         addHeader(page);
-        buildNavigation(page);
         shopPanel = buildShopPanel();
         page.addView(shopPanel, matchWrap());
         workshopPanel = new LinearLayout(this);
@@ -254,11 +271,12 @@ public class MainActivity extends Activity {
         fixedCountView.setPadding(0, dp(20), 0, 0);
 
         buildOtherPanels(page);
+        buildNavigation(root);
         refreshSpinners();
         updateStats();
         prepareRepair(availableRepairs.get(0));
         showPanel(shopPanel);
-        setContentView(scroll);
+        setContentView(root);
     }
 
     private void addHeader(LinearLayout page) {
@@ -300,7 +318,7 @@ public class MainActivity extends Activity {
         LinearLayout nav = new LinearLayout(this);
         nav.setOrientation(LinearLayout.HORIZONTAL);
         nav.setPadding(0, 0, 0, dp(12));
-        String[] labels = {"Shop", "Teardown", "Club", "Crash tests", "Use phone", "Owner"};
+        String[] labels = {"Home", "Service", "PlayTube", "Free mode", "Settings"};
         FrameLayout.LayoutParams navParams = new FrameLayout.LayoutParams(-1, dp(48));
         navScroll.addView(nav, navParams);
         page.addView(navScroll, matchWrap());
@@ -320,11 +338,13 @@ public class MainActivity extends Activity {
 
     private LinearLayout buildShopPanel() {
         LinearLayout panel = makePanel();
-        addText(panel, "YOUR REPAIR SHOP", 12, Color.rgb(146, 168, 215), true);
-        addText(panel, "Pick a phone. Make it work again.", 23, Color.WHITE, true);
-        addText(panel, "Choose a model and a repair job, then take it apart one careful step at a time.", 14, MUTED, false);
+        addText(panel, "TECHNICIAN  ·  LEVEL " + (fixedCount / 3 + 1), 12, GREEN, true);
+        addText(panel, "MOBILE REPAIR SIMULATOR", 25, Color.WHITE, true);
+        addText(panel, "Buy, repair, use, and test your own phones.", 14, MUTED, false);
 
         addGap(panel, 12);
+        addText(panel, "YOUR NEXT JOB", 12, GREEN, true);
+        addText(panel, "Pick a phone and get it working again.", 15, MUTED, false);
         addText(panel, "Phone model", 14, Color.WHITE, true);
         modelSpinner = new Spinner(this);
         panel.addView(modelSpinner, matchWrap());
@@ -336,6 +356,8 @@ public class MainActivity extends Activity {
 
         Button startButton = actionButton("Start repair");
         panel.addView(startButton, matchWrap());
+        startButton.setTextColor(BACKGROUND);
+        startButton.setBackground(background(GREEN, 16, GREEN));
         startButton.setOnClickListener(view -> {
             int position = jobSpinner.getSelectedItemPosition();
             if (position >= 0 && position < availableRepairs.size()) {
@@ -345,7 +367,19 @@ public class MainActivity extends Activity {
         });
 
         addGap(panel, 18);
-        addText(panel, "FULL TEARDOWN  ·  COMPUTER CLUB  ·  CRASH TESTS  ·  PHONE SIMULATOR", 11, MUTED, true);
+        Button tutorial = actionButton("Tutorial · repair your first phone");
+        panel.addView(tutorial, matchWrap());
+        tutorial.setOnClickListener(view -> {
+            prepareRepair(REPAIR_TEMPLATES[0]);
+            showPanelFor("Service");
+            feedbackView.setText("Tutorial: use Screwdriver, Suction cup, New screen, then Tester.");
+        });
+        Button clubShortcut = actionButton("Computer club");
+        panel.addView(clubShortcut, matchWrap());
+        clubShortcut.setOnClickListener(view -> showPanelFor("Club"));
+        Button testsShortcut = actionButton("Durability tests");
+        panel.addView(testsShortcut, matchWrap());
+        testsShortcut.setOnClickListener(view -> showPanelFor("Crash tests"));
         return panel;
     }
 
@@ -413,26 +447,66 @@ public class MainActivity extends Activity {
         addTestButton(crashPanel, "Squeeze test", "Squeeze test", 48);
         page.addView(crashPanel, matchWrap());
 
+        playTubePanel = makePanel();
+        addText(playTubePanel, "PLAYTUBE STUDIO", 12, GREEN, true);
+        addText(playTubePanel, "Film a new video", 23, Color.WHITE, true);
+        addText(playTubePanel, "Buy a phone and put it through a pretend crash test.", 14, MUTED, false);
+        Button filmVideo = actionButton("Film a crash-test video");
+        playTubePanel.addView(filmVideo, matchWrap());
+        filmVideo.setOnClickListener(view -> {
+            showPanelFor("Crash tests");
+            crashFeedbackView.setText("Recording studio ready. Pick a durability test to film a new clip.");
+        });
+        addVideoCard(playTubePanel, "volcano", "INTO THE CRATER!", "Threw the Aster One into a volcano", "Squeeze test", 48, 16);
+        addVideoCard(playTubePanel, "floor", "FLOOR 2!", "Dropped the Orbit Mini from floor 2 — smashed", "Drop test", 72, 16);
+        addVideoCard(playTubePanel, "smoke", "SMOKE!", "Can the Comet Pro survive the smoke test?", "Splash test", 58, 45);
+        page.addView(playTubePanel, matchWrap());
+
         phonePanel = makePanel();
-        addText(phonePanel, "DEVICE SIMULATOR", 12, Color.rgb(146, 168, 215), true);
-        addText(phonePanel, "Turn it on and use it", 23, Color.WHITE, true);
-        addText(phonePanel, "Tap an app on your own simulated phone.", 14, MUTED, false);
-        addText(phonePanel, "09:41     ◉  ◉  ▰", 22, Color.WHITE, true).setGravity(Gravity.CENTER);
-        addText(phonePanel, "Choose an app:", 14, MUTED, false);
+        addText(phonePanel, "FREE MODE · NO DEADLINES", 12, GREEN, true);
+        addText(phonePanel, "Switch on and use it", 23, Color.WHITE, true);
+        addText(phonePanel, "Explore this simulated phone. It cannot change a real device.", 14, MUTED, false);
+        phoneDeviceView = addText(phonePanel, "DEVICE  ·  " + selectedModel(), 13, MUTED, true);
+        freeModelSpinner = new Spinner(this);
+        phonePanel.addView(freeModelSpinner, matchWrap());
+        freeModelSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (modelSpinner != null && position < modelSpinner.getCount()) modelSpinner.setSelection(position);
+                if (phoneDeviceView != null && position < parent.getCount()) {
+                    phoneDeviceView.setText("DEVICE  ·  " + parent.getItemAtPosition(position));
+                }
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        });
+        phoneHomeGrid = new LinearLayout(this);
+        phoneHomeGrid.setOrientation(LinearLayout.VERTICAL);
         String[] apps = {"Camera", "Messages", "Music", "Settings", "Games", "Browser"};
         for (int i = 0; i < apps.length; i += 2) {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             for (int j = i; j < Math.min(i + 2, apps.length); j++) {
                 String app = apps[j];
-                Button appButton = actionButton(app);
+                Button appButton = actionButton(appIcon(app) + "  " + app);
                 LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(0, dp(52), 1);
                 buttonParams.setMargins(dp(4), dp(4), dp(4), dp(4));
                 row.addView(appButton, buttonParams);
-                appButton.setOnClickListener(view -> phoneFeedbackView.setText(app + " opened on " + selectedModel() + "."));
+                appButton.setOnClickListener(view -> showPhoneApp(app));
             }
-            phonePanel.addView(row, matchWrap());
+            phoneHomeGrid.addView(row, matchWrap());
         }
+        phonePanel.addView(phoneHomeGrid, matchWrap());
+        phoneAppView = new LinearLayout(this);
+        phoneAppView.setOrientation(LinearLayout.VERTICAL);
+        phoneAppView.setPadding(dp(14), dp(14), dp(14), dp(14));
+        phoneAppView.setBackground(background(Color.rgb(17, 25, 35), 18, Color.rgb(65, 75, 88)));
+        phoneAppView.setVisibility(View.GONE);
+        phonePanel.addView(phoneAppView, matchWrap());
+        Button homeButton = actionButton("⌂ Home");
+        phonePanel.addView(homeButton, matchWrap());
+        homeButton.setOnClickListener(view -> showPhoneHome());
+        Button powerButton = actionButton("⏻ Switch off");
+        phonePanel.addView(powerButton, matchWrap());
+        powerButton.setOnClickListener(view -> togglePhonePower(powerButton));
         phoneFeedbackView = addText(phonePanel, "Phone ready.", 14, GREEN, false);
         page.addView(phonePanel, matchWrap());
 
@@ -556,6 +630,175 @@ public class MainActivity extends Activity {
         return wrapWithPadding(scene, 8);
     }
 
+    private void addVideoCard(LinearLayout parent, String clipId, String thumbnail, String title,
+                              String testName, int chance, int reward) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(13), dp(12), dp(13), dp(13));
+        card.setBackground(background(Color.rgb(23, 25, 28), 18, Color.rgb(45, 48, 52)));
+        TextView image = addText(card, thumbnail, 25, Color.rgb(255, 217, 56), true);
+        image.setGravity(Gravity.CENTER);
+        image.setMinHeight(dp(130));
+        image.setBackground(background(Color.rgb(55, 37, 39), 14, Color.rgb(55, 37, 39)));
+        addText(card, title, 16, Color.WHITE, true);
+        addText(card, "Workshop · Durability tests · 5.2K views", 12, MUTED, false);
+        Button play = actionButton(watchedClips.contains(clipId)
+            ? "Replay test" : "Play test · earn $" + reward);
+        card.addView(play, matchWrap());
+        play.setOnClickListener(view -> {
+            runDurabilityTest(testName, chance);
+            if (watchedClips.add(clipId)) {
+                score += reward;
+                prefs.edit().putStringSet("watched_clips", new HashSet<>(watchedClips)).apply();
+                saveProgress();
+                updateStats();
+                playTubePanel.announceForAccessibility("Clip completed. Earned $" + reward);
+                play.setText("Replay test");
+            }
+        });
+        LinearLayout.LayoutParams params = matchWrap();
+        params.topMargin = dp(12);
+        parent.addView(card, params);
+    }
+
+    private void runDurabilityTest(String name, int chance) {
+        boolean passed = random.nextInt(100) < chance;
+        testPhoneView.setText(passed ? "📱  PASSED ✓" : "📱  DAMAGE!");
+        crashFeedbackView.setText(passed
+            ? name + " passed! Your simulated phone held up."
+            : name + " found a weak spot. Try another repair or model.");
+        crashFeedbackView.setTextColor(passed ? GREEN : Color.rgb(255, 154, 154));
+    }
+
+    private String appIcon(String app) {
+        switch (app) {
+            case "Camera": return "📷";
+            case "Messages": return "💬";
+            case "Music": return "🎵";
+            case "Settings": return "⚙️";
+            case "Games": return "🎮";
+            default: return "🌐";
+        }
+    }
+
+    private void showPhoneApp(String app) {
+        if (!phonePoweredOn) {
+            phoneFeedbackView.setText("Switch on the phone first.");
+            return;
+        }
+        phoneHomeGrid.setVisibility(View.GONE);
+        phoneAppView.setVisibility(View.VISIBLE);
+        phoneAppView.removeAllViews();
+        addText(phoneAppView, appIcon(app) + "  " + app, 20, Color.WHITE, true);
+        addText(phoneAppView, selectedModel() + " · Fix-It OS", 12, MUTED, false);
+
+        if ("Camera".equals(app)) {
+            TextView preview = addText(phoneAppView, "◉\nCamera preview", 22, Color.WHITE, true);
+            phoneAppContentView = preview;
+            preview.setGravity(Gravity.CENTER);
+            preview.setMinHeight(dp(140));
+            preview.setBackground(background(Color.rgb(34, 48, 54), 14, Color.rgb(63, 78, 82)));
+            Button shutter = actionButton("Take photo");
+            phoneAppView.addView(shutter, matchWrap());
+            shutter.setOnClickListener(view -> {
+                phoneAppContentView.setText("Photo saved to this simulated phone.");
+                phoneFeedbackView.setText("Photo captured.");
+            });
+        } else if ("Messages".equals(app)) {
+            phoneAppContentView = addText(phoneAppView, messageCount + " practice messages sent.", 14, MUTED, false);
+            EditText message = inputField("Write a message", false);
+            phoneAppView.addView(message, matchWrap());
+            Button send = actionButton("Send message");
+            phoneAppView.addView(send, matchWrap());
+            send.setOnClickListener(view -> {
+                if (message.getText().toString().trim().isEmpty()) {
+                    phoneFeedbackView.setText("Write a message before sending.");
+                    return;
+                }
+                messageCount++;
+                phoneAppContentView.setText(messageCount + " practice messages sent.");
+                message.setText("");
+                phoneFeedbackView.setText("Message sent in the local phone simulation.");
+            });
+        } else if ("Music".equals(app)) {
+            phoneAppContentView = addText(phoneAppView, "Workshop Mix · Practice Playlist", 16, MUTED, false);
+            Button play = actionButton(musicPlaying ? "Pause music" : "Play music");
+            phoneAppView.addView(play, matchWrap());
+            play.setOnClickListener(view -> {
+                musicPlaying = !musicPlaying;
+                play.setText(musicPlaying ? "Pause music" : "Play music");
+                phoneAppContentView.setText(musicPlaying ? "♫ Now playing · Workshop Mix" : "Music paused.");
+            });
+        } else if ("Settings".equals(app)) {
+            phoneAppContentView = addText(phoneAppView, "Battery: 100%", 14, MUTED, false);
+            Button wifi = actionButton("Wi-Fi: " + (phoneWifi ? "On" : "Off"));
+            phoneAppView.addView(wifi, matchWrap());
+            wifi.setOnClickListener(view -> {
+                phoneWifi = !phoneWifi;
+                wifi.setText("Wi-Fi: " + (phoneWifi ? "On" : "Off"));
+            });
+            Button brightness = actionButton("Brightness: " + (phoneBrightness ? "Bright" : "Dim"));
+            phoneAppView.addView(brightness, matchWrap());
+            brightness.setOnClickListener(view -> {
+                phoneBrightness = !phoneBrightness;
+                brightness.setText("Brightness: " + (phoneBrightness ? "Bright" : "Dim"));
+            });
+        } else if ("Games".equals(app)) {
+            phoneAppContentView = addText(phoneAppView, "Score: " + gameTaps, 16, MUTED, false);
+            Button tap = actionButton("Tap to play");
+            phoneAppView.addView(tap, matchWrap());
+            tap.setOnClickListener(view -> {
+                gameTaps++;
+                phoneAppContentView.setText("Score: " + gameTaps);
+            });
+        } else {
+            phoneAppContentView = addText(phoneAppView, "Search the local phone-repair guide.", 14, MUTED, false);
+            EditText search = inputField("Battery, screen, or camera", false);
+            phoneAppView.addView(search, matchWrap());
+            Button searchButton = actionButton("Search");
+            phoneAppView.addView(searchButton, matchWrap());
+            searchButton.setOnClickListener(view -> {
+                String query = search.getText().toString().trim().toLowerCase();
+                if (query.isEmpty()) {
+                    phoneAppContentView.setText("Type a search first.");
+                } else if (query.contains("battery")) {
+                    phoneAppContentView.setText("Battery tip: check the connector and test with a known-good battery.");
+                } else if (query.contains("screen")) {
+                    phoneAppContentView.setText("Screen tip: disconnect the battery before lifting display flex cables.");
+                } else if (query.contains("camera")) {
+                    phoneAppContentView.setText("Camera tip: inspect the lens and reseat its connector.");
+                } else {
+                    phoneAppContentView.setText("No local repair guide found for “" + query + "”.");
+                }
+            });
+        }
+        phoneFeedbackView.setText(app + " opened on " + selectedModel() + ".");
+    }
+
+    private void showPhoneHome() {
+        if (!phonePoweredOn) {
+            phoneFeedbackView.setText("Switch on the phone first.");
+            return;
+        }
+        phoneAppView.setVisibility(View.GONE);
+        phoneHomeGrid.setVisibility(View.VISIBLE);
+        phoneFeedbackView.setText("Home screen · " + selectedModel());
+    }
+
+    private void togglePhonePower(Button powerButton) {
+        phonePoweredOn = !phonePoweredOn;
+        powerButton.setText(phonePoweredOn ? "⏻ Switch off" : "⏻ Switch on");
+        if (phonePoweredOn) {
+            showPhoneHome();
+        } else {
+            phoneHomeGrid.setVisibility(View.GONE);
+            phoneAppView.setVisibility(View.VISIBLE);
+            phoneAppView.removeAllViews();
+            addText(phoneAppView, "Phone is switched off", 18, MUTED, true);
+            phoneFeedbackView.setText("Phone switched off.");
+        }
+    }
+
     private LinearLayout wrapWithPadding(View view, int padding) {
         LinearLayout wrapper = new LinearLayout(this);
         wrapper.setGravity(Gravity.CENTER);
@@ -567,14 +810,7 @@ public class MainActivity extends Activity {
     private void addTestButton(LinearLayout panel, String label, String testName, int chance) {
         Button button = actionButton(label);
         panel.addView(button, matchWrap());
-        button.setOnClickListener(view -> {
-            boolean passed = random.nextInt(100) < chance;
-            testPhoneView.setText(passed ? "📱  PASSED ✓" : "📱  DAMAGE!");
-            crashFeedbackView.setText(passed
-                ? testName + " passed! The simulated phone held up."
-                : testName + " found a weak spot. Try another repair or model.");
-            crashFeedbackView.setTextColor(passed ? GREEN : Color.rgb(255, 154, 154));
-        });
+        button.setOnClickListener(view -> runDurabilityTest(testName, chance));
     }
 
     private void addAdminButton(LinearLayout panel, String label, Runnable action) {
@@ -590,7 +826,7 @@ public class MainActivity extends Activity {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(18), dp(18), dp(18), dp(22));
-        panel.setBackground(background(Color.rgb(24, 34, 58), 18, Color.rgb(48, 61, 92)));
+        panel.setBackground(background(Color.rgb(23, 25, 28), 22, Color.rgb(45, 48, 52)));
         return panel;
     }
 
@@ -600,7 +836,7 @@ public class MainActivity extends Activity {
         button.setTextColor(Color.WHITE);
         button.setAllCaps(false);
         button.setTextSize(14);
-        button.setBackground(background(Color.rgb(32, 44, 71), 11, Color.rgb(59, 74, 105)));
+        button.setBackground(background(Color.rgb(32, 35, 38), 12, Color.rgb(57, 60, 63)));
         return button;
     }
 
@@ -629,8 +865,12 @@ public class MainActivity extends Activity {
         LinearLayout selected;
         switch (name) {
             case "Teardown": selected = workshopPanel; break;
+            case "Service": selected = workshopPanel; break;
             case "Club": selected = clubPanel; break;
+            case "PlayTube": selected = playTubePanel; break;
             case "Crash tests": selected = crashPanel; break;
+            case "Free mode": selected = phonePanel; break;
+            case "Settings": selected = adminPanel; break;
             case "Use phone": selected = phonePanel; break;
             case "Owner": selected = adminPanel; break;
             default: selected = shopPanel;
@@ -643,6 +883,7 @@ public class MainActivity extends Activity {
         workshopPanel.setVisibility(selected == workshopPanel ? View.VISIBLE : View.GONE);
         clubPanel.setVisibility(selected == clubPanel ? View.VISIBLE : View.GONE);
         crashPanel.setVisibility(selected == crashPanel ? View.VISIBLE : View.GONE);
+        playTubePanel.setVisibility(selected == playTubePanel ? View.VISIBLE : View.GONE);
         phonePanel.setVisibility(selected == phonePanel ? View.VISIBLE : View.GONE);
         adminPanel.setVisibility(selected == adminPanel ? View.VISIBLE : View.GONE);
     }
@@ -660,9 +901,20 @@ public class MainActivity extends Activity {
             modelSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                 @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                     if (modelNameView != null) modelNameView.setText("Selected: " + parent.getItemAtPosition(position));
+                    if (phoneDeviceView != null) phoneDeviceView.setText("DEVICE  ·  " + parent.getItemAtPosition(position));
                 }
                 @Override public void onNothingSelected(AdapterView<?> parent) {}
             });
+        }
+        if (freeModelSpinner != null) {
+            ArrayList<String> visibleModels = new ArrayList<>();
+            java.util.Collections.addAll(visibleModels, DEFAULT_MODELS);
+            visibleModels.addAll(phoneModels);
+            ArrayAdapter<String> freeModelsAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, visibleModels);
+            freeModelsAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            int oldSelection = freeModelSpinner.getSelectedItemPosition();
+            freeModelSpinner.setAdapter(freeModelsAdapter);
+            if (oldSelection >= 0 && oldSelection < visibleModels.size()) freeModelSpinner.setSelection(oldSelection);
         }
         if (jobSpinner != null) {
             ArrayList<String> labels = new ArrayList<>();
