@@ -7,6 +7,8 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.AdapterView;
@@ -39,6 +41,32 @@ public class MainActivity extends Activity {
     private static final String[] DEFAULT_MODELS = {"Aster One", "Orbit Mini", "Comet Pro"};
     private static final String[] COMPONENTS = {"Screen", "Battery", "Charging port", "Custom ROM"};
     private static final String[] COMPONENT_CODES = {"screen", "battery", "charging", "rom"};
+    private static final String[][] FREE_STEP_TEXT = {
+        {"The phone is in a case. Pull it off by hand", "Test the phone"},
+        {"Press Test and check the phone with the meter", "Reseat the display connector with the spudger", "Test the repaired phone"},
+        {"Pull the phone case off by hand", "Loosen the bottom screws with the driver", "Inspect the charging port with the spudger", "Test charging with the meter"}
+    };
+    private static final String[][] FREE_STEP_TOOLS = {
+        {"Hand", "Multimeter"},
+        {"Multimeter", "Spudger", "Multimeter"},
+        {"Hand", "Driver", "Spudger", "Multimeter"}
+    };
+    private static final String[][] FREE_STEP_TARGETS = {
+        {"case", "test"},
+        {"test", "screen", "test"},
+        {"case", "screws", "port", "test"}
+    };
+    private static final String[][] FREE_STEP_DONE = {
+        {"Case removed. It is in the customer items box.", "Phone test passed. Ready to hand in."},
+        {"Screen fault found. Check the display connector.", "Display connector reseated.", "Display test passed. Ready to hand in."},
+        {"Case removed.", "Bottom screws removed.", "Charging port cleaned and reseated.", "Charging test passed. Ready to hand in."}
+    };
+    private static final int[] FREE_JOB_REWARDS = {16, 45, 32};
+    private static final String[] FREE_JOB_TITLES = {
+        "The phone is in a case. Pull it off by hand",
+        "Complaint: “Turns on but the screen is black”",
+        "Phone will not charge. Check the port"
+    };
     private static final Repair[] REPAIR_TEMPLATES = {
         new Repair(
             "Cracked screen",
@@ -103,6 +131,16 @@ public class MainActivity extends Activity {
     private TextView phoneFeedbackView;
     private TextView phoneAppContentView;
     private TextView phoneDeviceView;
+    private TextView freeJobView;
+    private TextView freeModelTitleView;
+    private TextView freeProgressView;
+    private TextView freeFaultView;
+    private TextView freeTimerView;
+    private TextView freeToolInfoView;
+    private TextView freePartsView;
+    private FreePhoneView freePhoneView;
+    private Button freeTestButton;
+    private Button freeHandInButton;
     private TextView partInspectionView;
     private TextView designerPreview;
     private TextView adminFeedbackView;
@@ -161,7 +199,25 @@ public class MainActivity extends Activity {
     private int selectedWallpaperColor = Color.rgb(32, 45, 70);
     private int gameTaps;
     private int messageCount;
+    private int freeJobIndex;
+    private int freeStepIndex;
+    private int freeFaults;
+    private int freeElapsedSeconds;
+    private String freeSelectedTool = "Hand";
+    private boolean freeJobReady;
+    private boolean phoneAppsVisible;
     private final Set<String> watchedClips = new HashSet<>();
+    private final Handler freeTimerHandler = new Handler(Looper.getMainLooper());
+    private final Runnable freeTimerTick = new Runnable() {
+        @Override public void run() {
+            if (freeTimerView != null && phonePanel != null && phonePanel.getVisibility() == View.VISIBLE) {
+                freeElapsedSeconds++;
+                freeTimerView.setText(String.format(java.util.Locale.US, "%02d:%02d",
+                    freeElapsedSeconds / 60, freeElapsedSeconds % 60));
+            }
+            freeTimerHandler.postDelayed(this, 1000);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -291,6 +347,13 @@ public class MainActivity extends Activity {
         prepareRepair(availableRepairs.get(0));
         showPanel(shopPanel);
         setContentView(root);
+        freeTimerHandler.postDelayed(freeTimerTick, 1000);
+    }
+
+    @Override
+    protected void onDestroy() {
+        freeTimerHandler.removeCallbacks(freeTimerTick);
+        super.onDestroy();
     }
 
     private void addHeader(LinearLayout page) {
@@ -491,8 +554,7 @@ public class MainActivity extends Activity {
 
         phonePanel = makePanel();
         addText(phonePanel, "FREE MODE · NO DEADLINES", 12, GREEN, true);
-        addText(phonePanel, "Switch on and use it", 23, Color.WHITE, true);
-        addText(phonePanel, "Explore this simulated phone. It cannot change a real device.", 14, MUTED, false);
+        addText(phonePanel, "Free mode", 23, Color.WHITE, true);
         phoneDeviceView = addText(phonePanel, "DEVICE  ·  " + selectedModel(), 13, MUTED, true);
         freeModelSpinner = new Spinner(this);
         phonePanel.addView(freeModelSpinner, matchWrap());
@@ -502,9 +564,100 @@ public class MainActivity extends Activity {
                 if (phoneDeviceView != null && position < parent.getCount()) {
                     phoneDeviceView.setText("DEVICE  ·  " + parent.getItemAtPosition(position));
                 }
+                if (freeModelTitleView != null && position < parent.getCount()) {
+                    freeModelTitleView.setText(parent.getItemAtPosition(position).toString());
+                }
             }
             @Override public void onNothingSelected(AdapterView<?> parent) {}
         });
+
+        LinearLayout freeStatus = new LinearLayout(this);
+        freeStatus.setGravity(Gravity.CENTER_VERTICAL);
+        freeStatus.setOrientation(LinearLayout.HORIZONTAL);
+        freeStatus.setPadding(dp(10), dp(8), dp(10), dp(8));
+        freeStatus.setBackground(background(Color.rgb(23, 25, 28), 22, Color.rgb(45, 48, 52)));
+        freeModelTitleView = addText(freeStatus, selectedModel(), 17, Color.WHITE, true);
+        freeModelTitleView.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1f));
+        freeTimerView = addText(freeStatus, "00:00", 14, Color.WHITE, true);
+        freeTimerView.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
+        freeFaultView = addText(freeStatus, "⚠ 0", 14, MUTED, true);
+        freeFaultView.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
+        phonePanel.addView(freeStatus, matchWrap());
+
+        LinearLayout jobCard = new LinearLayout(this);
+        jobCard.setOrientation(LinearLayout.VERTICAL);
+        jobCard.setPadding(dp(14), dp(12), dp(14), dp(12));
+        jobCard.setBackground(background(Color.rgb(23, 25, 28), 22, Color.rgb(45, 48, 52)));
+        freeJobView = addText(jobCard, FREE_JOB_TITLES[0], 17, Color.WHITE, true);
+        freeProgressView = addText(jobCard, "Step 1 of 2", 12, MUTED, false);
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        freeTestButton = actionButton("Test");
+        freeTestButton.setTextColor(BACKGROUND);
+        freeTestButton.setBackground(background(GREEN, 16, GREEN));
+        freeHandInButton = actionButton("Hand in");
+        freeHandInButton.setEnabled(false);
+        LinearLayout.LayoutParams actionParams = new LinearLayout.LayoutParams(0, dp(44), 1f);
+        actionParams.setMargins(dp(4), dp(4), dp(4), dp(4));
+        actions.addView(freeTestButton, actionParams);
+        actions.addView(freeHandInButton, actionParams);
+        jobCard.addView(actions, matchWrap());
+        phonePanel.addView(jobCard, matchWrap());
+        freeTestButton.setOnClickListener(view -> testFreePhone());
+        freeHandInButton.setOnClickListener(view -> handInFreePhone());
+
+        FrameLayout freeMat = new FrameLayout(this);
+        freeMat.setBackground(background(Color.rgb(36, 84, 119), 24, Color.rgb(52, 94, 124)));
+        LinearLayout.LayoutParams matParams = matchWrap();
+        matParams.height = dp(480);
+        matParams.topMargin = dp(12);
+        matParams.bottomMargin = dp(12);
+        phonePanel.addView(freeMat, matParams);
+        freePhoneView = new FreePhoneView(this);
+        freePhoneView.setOnRepairActionListener(this::performFreeAction);
+        freeMat.addView(freePhoneView, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout viewControls = new LinearLayout(this);
+        viewControls.setOrientation(LinearLayout.VERTICAL);
+        String[] viewLabels = {"+", "−", "↻", "◫", "⟲", "Ω/V"};
+        for (String label : viewLabels) {
+            Button control = actionButton(label);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(46), dp(46));
+            params.setMargins(dp(4), dp(4), dp(4), dp(4));
+            viewControls.addView(control, params);
+            control.setOnClickListener(view -> handleFreeViewControl(label));
+        }
+        FrameLayout.LayoutParams viewControlsParams =
+            new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
+        freeMat.addView(viewControls, viewControlsParams);
+
+        HorizontalScrollView toolScroll = new HorizontalScrollView(this);
+        toolScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout freeTools = new LinearLayout(this);
+        freeTools.setOrientation(LinearLayout.HORIZONTAL);
+        freeTools.setPadding(dp(4), dp(4), dp(4), dp(4));
+        freeTools.setBackground(background(Color.rgb(23, 25, 28), 25, Color.rgb(45, 48, 52)));
+        String[] freeToolNames = {"Hand", "Driver", "Glue", "Heat", "Spudger", "Suction", "Multimeter"};
+        for (String tool : freeToolNames) {
+            Button toolButton = actionButton(tool);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(82), dp(62));
+            params.setMargins(dp(3), dp(2), dp(3), dp(2));
+            freeTools.addView(toolButton, params);
+            toolButton.setOnClickListener(view -> setFreeTool(tool));
+        }
+        toolScroll.addView(freeTools, new HorizontalScrollView.LayoutParams(-2, -2));
+        phonePanel.addView(toolScroll, matchWrap());
+        freeToolInfoView = addText(phonePanel, "Hand. Pull the case away from the phone by hand.", 14, MUTED, false);
+        freePartsView = addText(phonePanel, "Removed parts land here.", 14, MUTED, false);
+
+        Button phoneAppsToggle = actionButton("Open phone apps");
+        phonePanel.addView(phoneAppsToggle, matchWrap());
+        phoneAppsToggle.setOnClickListener(view -> {
+            phoneAppsVisible = !phoneAppsVisible;
+            phoneHomeGrid.setVisibility(phoneAppsVisible ? View.VISIBLE : View.GONE);
+            phoneAppsToggle.setText(phoneAppsVisible ? "Close phone apps" : "Open phone apps");
+            if (!phoneAppsVisible) phoneAppView.setVisibility(View.GONE);
+        });
+
         phoneHomeGrid = new LinearLayout(this);
         phoneHomeGrid.setOrientation(LinearLayout.VERTICAL);
         String[] apps = {"Camera", "Messages", "Music", "Settings", "Games", "Browser"};
@@ -521,6 +674,7 @@ public class MainActivity extends Activity {
             }
             phoneHomeGrid.addView(row, matchWrap());
         }
+        phoneHomeGrid.setVisibility(View.GONE);
         phonePanel.addView(phoneHomeGrid, matchWrap());
         phoneAppView = new LinearLayout(this);
         phoneAppView.setOrientation(LinearLayout.VERTICAL);
@@ -530,11 +684,13 @@ public class MainActivity extends Activity {
         phonePanel.addView(phoneAppView, matchWrap());
         Button homeButton = actionButton("⌂ Home");
         phonePanel.addView(homeButton, matchWrap());
+        homeButton.setVisibility(View.GONE);
         homeButton.setOnClickListener(view -> showPhoneHome());
         Button powerButton = actionButton("⏻ Switch off");
         phonePanel.addView(powerButton, matchWrap());
         powerButton.setOnClickListener(view -> togglePhonePower(powerButton));
         phoneFeedbackView = addText(phonePanel, "Phone ready.", 14, GREEN, false);
+        renderFreeJob();
         page.addView(phonePanel, matchWrap());
 
         designerPanel = makePanel();
@@ -747,6 +903,111 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams params = matchWrap();
         params.topMargin = dp(12);
         parent.addView(card, params);
+    }
+
+    private void setFreeTool(String tool) {
+        freeSelectedTool = tool;
+        String tip;
+        switch (tool) {
+            case "Driver": tip = "Choose the right bit and remove screws before lifting a phone module."; break;
+            case "Glue": tip = "Apply adhesive only after the replacement part is fitted."; break;
+            case "Heat": tip = "Warm adhesive carefully to soften it before opening a sealed phone."; break;
+            case "Spudger": tip = "Use a spudger to lift connectors and separate delicate parts."; break;
+            case "Suction": tip = "Use suction to lift a screen after its adhesive has been warmed."; break;
+            case "Multimeter": tip = "Tap Test to check the phone's voltage and repaired circuits."; break;
+            default: tip = "Pull the phone case away by hand, then move it to customer items."; break;
+        }
+        freeToolInfoView.setText(tool + ". " + tip);
+    }
+
+    private void handleFreeViewControl(String control) {
+        if (freePhoneView == null) return;
+        switch (control) {
+            case "+": freePhoneView.setZoom(freePhoneView.getZoom() + 0.1f); break;
+            case "−": freePhoneView.setZoom(freePhoneView.getZoom() - 0.1f); break;
+            case "↻": freePhoneView.flip(); break;
+            case "◫": freePhoneView.setView("inside"); break;
+            case "⟲": freePhoneView.resetView(); break;
+            case "Ω/V": setFreeTool("Multimeter"); break;
+            default: break;
+        }
+    }
+
+    private void renderFreeJob() {
+        int jobIndex = freeJobIndex % FREE_JOB_TEXT.length;
+        int stepCount = FREE_STEP_TEXT[jobIndex].length;
+        freeJobView.setText(freeJobReady
+            ? "Repair complete. Hand in the phone for payment."
+            : FREE_STEP_TEXT[jobIndex][freeStepIndex]);
+        freeProgressView.setText("Step " + (freeJobReady ? stepCount : freeStepIndex + 1) + " of " + stepCount);
+        freeTestButton.setEnabled(!freeJobReady && "test".equals(FREE_STEP_TARGETS[jobIndex][freeStepIndex]));
+        freeHandInButton.setEnabled(freeJobReady);
+        if (freeFaultView != null) freeFaultView.setText("⚠ " + freeFaults);
+        if (freeModelTitleView != null) freeModelTitleView.setText(selectedModel());
+    }
+
+    private void testFreePhone() {
+        if ("Multimeter".equals(freeSelectedTool)) performFreeAction("test");
+        else freeMistake("Select the Multimeter before testing the phone.");
+    }
+
+    private void performFreeAction(String target) {
+        if (freeJobReady) return;
+        int jobIndex = freeJobIndex % FREE_STEP_TEXT.length;
+        String requiredTarget = FREE_STEP_TARGETS[jobIndex][freeStepIndex];
+        String requiredTool = FREE_STEP_TOOLS[jobIndex][freeStepIndex];
+        if (!requiredTarget.equals(target) || !requiredTool.equals(freeSelectedTool)) {
+            freeMistake("Use " + requiredTool + " on the " + requiredTarget + " part.");
+            return;
+        }
+        if ("test".equals(target)) {
+            if (jobIndex == 1 && freeStepIndex == 0) freePhoneView.setView("inside");
+            advanceFreeStep();
+            return;
+        }
+        if ("case".equals(target)) {
+            freePhoneView.setCased(false);
+            freePhoneView.setView("back");
+            freePartsView.setText("Protective case removed · customer items");
+        } else {
+            freePhoneView.setView("inside");
+            if ("screws".equals(target)) freePartsView.setText("Bottom screws removed · screw tray");
+            else if ("screen".equals(target)) freePartsView.setText("Display connector reseated");
+            else if ("port".equals(target)) freePartsView.setText("Charging port cleaned and reseated");
+        }
+        advanceFreeStep();
+    }
+
+    private void advanceFreeStep() {
+        int jobIndex = freeJobIndex % FREE_STEP_TEXT.length;
+        freeStepIndex++;
+        freeJobReady = freeStepIndex >= FREE_STEP_TEXT[jobIndex].length;
+        freeToolInfoView.setText(FREE_STEP_DONE[jobIndex][freeStepIndex - 1]);
+        freePhoneView.announceForAccessibility(FREE_STEP_DONE[jobIndex][freeStepIndex - 1]);
+        renderFreeJob();
+    }
+
+    private void freeMistake(String message) {
+        freeFaults++;
+        freeFaultView.setText("⚠ " + freeFaults);
+        freeToolInfoView.setText(message);
+    }
+
+    private void handInFreePhone() {
+        if (!freeJobReady) return;
+        int reward = FREE_JOB_REWARDS[freeJobIndex % FREE_JOB_REWARDS.length];
+        score += reward;
+        fixedCount++;
+        saveProgress();
+        updateStats();
+        freeJobIndex = (freeJobIndex + 1) % FREE_JOB_TEXT.length;
+        freeStepIndex = 0;
+        freeJobReady = false;
+        freePhoneView.setCased(true);
+        freePhoneView.resetView();
+        freePartsView.setText("Removed parts land here.");
+        freeToolInfoView.setText("Phone handed in · +$" + reward + ". A new customer arrived.");
+        renderFreeJob();
     }
 
     private void runDurabilityTest(String name, int chance) {
@@ -992,6 +1253,10 @@ public class MainActivity extends Activity {
                 @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                     if (modelNameView != null) modelNameView.setText("Selected: " + parent.getItemAtPosition(position));
                     if (phoneDeviceView != null) phoneDeviceView.setText("DEVICE  ·  " + parent.getItemAtPosition(position));
+                    if (freeModelSpinner != null && position < freeModelSpinner.getCount()
+                        && freeModelSpinner.getSelectedItemPosition() != position) {
+                        freeModelSpinner.setSelection(position);
+                    }
                 }
                 @Override public void onNothingSelected(AdapterView<?> parent) {}
             });
@@ -1210,6 +1475,206 @@ public class MainActivity extends Activity {
 
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private static class FreePhoneView extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private String view = "front";
+        private float zoom = 1f;
+        private boolean cased = true;
+        private OnRepairActionListener listener;
+
+        FreePhoneView(Activity activity) {
+            super(activity);
+            setClickable(true);
+            setContentDescription("Interactive repair phone. Tap its case, screws, display connector, or charging port.");
+        }
+
+        void setOnRepairActionListener(OnRepairActionListener listener) {
+            this.listener = listener;
+        }
+
+        void setZoom(float zoom) {
+            this.zoom = Math.max(0.75f, Math.min(1.35f, zoom));
+            invalidate();
+        }
+
+        float getZoom() {
+            return zoom;
+        }
+
+        void flip() {
+            view = "front".equals(view) ? "back" : "front";
+            invalidate();
+        }
+
+        void setView(String view) {
+            this.view = view;
+            invalidate();
+        }
+
+        void setCased(boolean cased) {
+            this.cased = cased;
+            invalidate();
+        }
+
+        void resetView() {
+            view = "front";
+            zoom = 1f;
+            cased = true;
+            invalidate();
+        }
+
+        @Override
+        public boolean onTouchEvent(android.view.MotionEvent event) {
+            if (event.getAction() != android.view.MotionEvent.ACTION_UP) return true;
+            float scale = Math.min(getWidth() / 200f, getHeight() / 380f) * zoom;
+            if (scale <= 0f) return false;
+            float x = (event.getX() - (getWidth() - 200 * scale) / 2f) / scale;
+            float y = (event.getY() - (getHeight() - 380 * scale) / 2f) / scale;
+            String target = "";
+            if (cased && x >= 36 && x <= 164 && y >= 16 && y <= 362) {
+                target = "case";
+            } else if ("back".equals(view) && x >= 45 && x <= 155 && y >= 290 && y <= 347) {
+                target = "screws";
+            } else if ("inside".equals(view) && x >= 49 && x <= 115 && y >= 137 && y <= 204) {
+                target = "screen";
+            } else if ("inside".equals(view) && x >= 70 && x <= 132 && y >= 310 && y <= 356) {
+                target = "port";
+            }
+            if (!target.isEmpty() && listener != null) {
+                listener.onRepairAction(target);
+                performClick();
+            }
+            return true;
+        }
+
+        @Override
+        public boolean performClick() {
+            super.performClick();
+            return true;
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float scale = Math.min(getWidth() / 200f, getHeight() / 380f) * zoom;
+            canvas.save();
+            canvas.translate((getWidth() - 200 * scale) / 2f, (getHeight() - 380 * scale) / 2f);
+            canvas.scale(scale, scale);
+
+            fill(Color.rgb(17, 22, 29));
+            canvas.drawRoundRect(35, 10, 165, 370, 24, 24, paint);
+            stroke(Color.rgb(124, 145, 165), 2);
+            canvas.drawRoundRect(35, 10, 165, 370, 24, 24, paint);
+            fill(Color.rgb(47, 57, 69));
+            canvas.drawRoundRect(41, 16, 159, 364, 20, 20, paint);
+
+            if (cased) {
+                fill(Color.rgb(130, 151, 174));
+                canvas.drawRoundRect(31, 8, 169, 372, 26, 26, paint);
+                stroke(Color.rgb(200, 213, 227), 2);
+                canvas.drawRoundRect(31, 8, 169, 372, 26, 26, paint);
+                fill(Color.rgb(72, 87, 105));
+                canvas.drawRoundRect(39, 20, 161, 360, 20, 20, paint);
+            }
+
+            if ("front".equals(view)) {
+                fill(Color.rgb(12, 19, 29));
+                canvas.drawRoundRect(47, 24, 153, 354, 16, 16, paint);
+                fill(Color.rgb(30, 47, 66));
+                canvas.drawRoundRect(54, 41, 146, 337, 10, 10, paint);
+                fill(Color.rgb(72, 88, 106));
+                canvas.drawRoundRect(83, 29, 117, 34, 3, 3, paint);
+                fill(Color.rgb(22, 28, 38));
+                canvas.drawCircle(126, 32, 3, paint);
+                fill(Color.rgb(118, 142, 167));
+                canvas.drawRoundRect(63, 180, 137, 199, 5, 5, paint);
+                text(Color.rgb(229, 236, 242), 10, true);
+                canvas.drawText("ASTER ONE", 74, 194, paint);
+                text(Color.rgb(182, 199, 218), 8, false);
+                canvas.drawText("DISPLAY", 82, 214, paint);
+                fill(Color.rgb(27, 38, 51));
+                canvas.drawRoundRect(64, 230, 136, 295, 7, 7, paint);
+                stroke(Color.rgb(101, 133, 161), 1.5f);
+                canvas.drawRoundRect(64, 230, 136, 295, 7, 7, paint);
+            } else if ("back".equals(view)) {
+                fill(Color.rgb(83, 99, 116));
+                canvas.drawRoundRect(46, 28, 154, 345, 16, 16, paint);
+                fill(Color.rgb(35, 44, 56));
+                canvas.drawRoundRect(56, 41, 101, 89, 8, 8, paint);
+                fill(Color.rgb(115, 137, 158));
+                canvas.drawCircle(68, 54, 7, paint);
+                canvas.drawCircle(88, 54, 7, paint);
+                fill(Color.rgb(212, 190, 132));
+                canvas.drawCircle(68, 54, 2, paint);
+                canvas.drawCircle(88, 54, 2, paint);
+                fill(Color.rgb(55, 66, 79));
+                canvas.drawRoundRect(80, 120, 120, 155, 6, 6, paint);
+                for (int i = 0; i < 4; i++) {
+                    fill(Color.rgb(220, 223, 226));
+                    canvas.drawCircle(54 + (i % 2) * 92, 301 + (i / 2) * 39, 3, paint);
+                }
+                text(Color.rgb(230, 236, 242), 9, true);
+                canvas.drawText("BOTTOM SCREWS", 59, 290, paint);
+            } else {
+                fill(Color.rgb(30, 38, 48));
+                canvas.drawRoundRect(45, 24, 155, 352, 12, 12, paint);
+                fill(Color.rgb(48, 71, 65));
+                canvas.drawRoundRect(57, 55, 99, 127, 5, 5, paint);
+                stroke(Color.rgb(135, 174, 151), 2);
+                canvas.drawRoundRect(57, 55, 99, 127, 5, 5, paint);
+                fill(Color.rgb(57, 79, 91));
+                canvas.drawRoundRect(103, 55, 143, 226, 8, 8, paint);
+                stroke(Color.rgb(144, 169, 180), 2);
+                canvas.drawRoundRect(103, 55, 143, 226, 8, 8, paint);
+                text(Color.rgb(222, 231, 236), 8, true);
+                canvas.drawText("BATTERY", 108, 146, paint);
+                fill(Color.rgb(159, 130, 77));
+                canvas.drawRoundRect(57, 142, 98, 204, 5, 5, paint);
+                stroke(Color.rgb(235, 181, 85), 2);
+                canvas.drawRoundRect(57, 142, 98, 204, 5, 5, paint);
+                text(Color.rgb(255, 220, 153), 8, true);
+                canvas.drawText("DISPLAY", 62, 177, paint);
+                fill(Color.rgb(191, 170, 115));
+                canvas.drawRoundRect(84, 204, 110, 211, 2, 2, paint);
+                fill(Color.rgb(60, 82, 94));
+                canvas.drawRoundRect(70, 315, 130, 346, 5, 5, paint);
+                stroke(Color.rgb(231, 183, 99), 2);
+                canvas.drawRoundRect(70, 315, 130, 346, 5, 5, paint);
+                text(Color.rgb(235, 222, 184), 8, true);
+                canvas.drawText("USB-C PORT", 78, 333, paint);
+            }
+
+            if (cased) {
+                fill(Color.rgb(216, 226, 237));
+                canvas.drawRoundRect(92, 6, 108, 13, 3, 3, paint);
+            }
+            canvas.restore();
+        }
+
+        private void fill(int color) {
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(color);
+        }
+
+        private void stroke(int color, float width) {
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(width);
+            paint.setColor(color);
+        }
+
+        private void text(int color, float size, boolean bold) {
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(color);
+            paint.setTextSize(size);
+            paint.setTypeface(android.graphics.Typeface.create("sans-serif",
+                bold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL));
+        }
+
+        private interface OnRepairActionListener {
+            void onRepairAction(String target);
+        }
     }
 
     private static class PhoneDiagramView extends View {

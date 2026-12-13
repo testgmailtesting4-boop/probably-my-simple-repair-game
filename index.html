@@ -623,6 +623,127 @@
       border-color: var(--accent);
       color: var(--accent);
     }
+    .free-topbar { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+    .free-title { display:grid; min-width:0; flex:1; }
+    .free-title strong { overflow:hidden; font-size:20px; text-overflow:ellipsis; white-space:nowrap; }
+    .free-title span, .free-job-copy small { color:#9da2a8; }
+    .free-counter { display:flex; align-items:center; gap:5px; padding:10px 12px; border:1px solid #292c30; border-radius:24px; background:#17191c; font-weight:700; white-space:nowrap; }
+    .free-job-card {
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto auto;
+      gap:10px;
+      align-items:start;
+      margin-bottom:16px;
+      padding:15px;
+      border:1px solid #292c30;
+      border-radius:24px;
+      background:#17191c;
+    }
+    .free-job-copy { display:grid; gap:8px; min-width:0; }
+    .free-job-copy strong { font-size:17px; line-height:1.35; }
+    .free-job-copy p { margin:0; color:#adb2b8; font-size:13px; }
+    .free-job-actions { display:grid; gap:7px; }
+    .free-job-actions .primary-button, .free-job-actions .phone-power-button { min-width:88px; min-height:40px; padding:6px 10px; }
+    .free-job-toggle { min-width:40px; min-height:40px; }
+    .free-show-all { width:max-content; padding:0; border:0; background:none; color:var(--accent); font-weight:700; cursor:pointer; }
+    .free-workbench {
+      position:relative;
+      display:grid;
+      min-height:510px;
+      margin-bottom:14px;
+      place-items:center;
+      overflow:hidden;
+      border:1px solid #344d64;
+      border-radius:28px;
+      background:
+        radial-gradient(ellipse at 50% 45%, #3875a0 0, transparent 70%),
+        repeating-linear-gradient(0deg, transparent 0 42px, #ffffff08 43px 44px),
+        repeating-linear-gradient(90deg, transparent 0 42px, #ffffff08 43px 44px),
+        #245477;
+    }
+    .free-workbench::before {
+      position:absolute;
+      inset:18px;
+      border:2px solid #152e4380;
+      border-radius:22px;
+      content:"";
+      pointer-events:none;
+    }
+    .mat-label { position:absolute; top:16px; left:50%; z-index:2; padding:6px 12px; border:1px solid #695424; border-radius:15px; background:#202226dd; color:#f1ba55; font-size:12px; font-weight:800; transform:translateX(-50%); }
+    .free-device {
+      position:relative;
+      width:210px;
+      height:390px;
+      border:5px solid #adb4bb;
+      border-radius:34px;
+      background:linear-gradient(145deg,#c1c6c8,#747b80);
+      box-shadow:0 12px 25px #06152199;
+      transform:scale(var(--device-scale, 1));
+      transition:transform .18s, filter .2s;
+      user-select:none;
+    }
+    .free-screen, .free-back, .free-internals {
+      position:absolute;
+      inset:5px;
+      overflow:hidden;
+      border-radius:27px;
+    }
+    .free-screen { display:none; padding:38px 12px 12px; background:linear-gradient(160deg,#080b10,#161e29); color:#f5f7ff; text-align:center; }
+    .free-device[data-view="front"] .free-screen { display:block; }
+    .free-earpiece { position:absolute; top:13px; left:50%; width:52px; height:5px; border-radius:5px; background:#30353a; transform:translateX(-50%); }
+    #free-screen-status { font-size:13px; }
+    .free-screen-icons { margin-top:100px; line-height:3; color:#b6ed65; }
+    .free-back { display:none; background:linear-gradient(145deg,#afb5b8,#747a7e 65%,#8a9093); }
+    .free-device[data-view="back"] .free-back { display:block; }
+    .free-camera-island { position:absolute; top:20px; left:14px; padding:10px 8px; border:3px solid #e1d09f; border-radius:15px; background:#60676d; color:#111820; font-size:22px; line-height:1.4; }
+    .free-brand { position:absolute; bottom:75px; left:50%; color:#c6cbcd; font-size:12px; transform:translateX(-50%); }
+    .free-sim-tray { position:absolute; top:45%; right:0; width:4px; height:48px; border-radius:3px 0 0 3px; background:#dadcdb; }
+    .free-internals { display:none; background:#18202a; }
+    .free-device[data-view="inside"] .free-internals { display:block; }
+    .free-device[data-view="inside"] .free-back { display:block; background:linear-gradient(90deg,#d9dadd 0 18%,#151c25 18% 83%,#493127 83%); }
+    .free-device[data-view="inside"] .free-camera-island { background:#151b23; border-color:#c8a95c; }
+    .free-hotspot { position:absolute; z-index:1; border:2px solid #bd9b61; border-radius:9px; background:#252e36; cursor:pointer; }
+    .free-hotspot:hover, .free-hotspot:focus-visible { outline:3px solid #d7f44d; }
+    .free-board { top:15%; left:18%; width:61%; height:24%; }
+    .free-battery { top:42%; left:29%; width:47%; height:37%; background:linear-gradient(#3d624d,#233c31); }
+    .free-port { bottom:4%; left:36%; width:28%; height:8%; }
+    .free-screw { bottom:1%; left:15%; width:70%; height:4%; border-radius:6px; }
+    .free-case {
+      position:absolute;
+      z-index:3;
+      inset:-8px;
+      display:none;
+      place-items:center;
+      border:9px solid #4e7590;
+      border-radius:38px;
+      background:#396b8d44;
+      color:#ffffff7a;
+      font-weight:800;
+      cursor:grab;
+      touch-action:none;
+    }
+    .free-device[data-state="cased"] .free-case { display:grid; }
+    .free-device[data-state="case-off"] .free-case { display:none; }
+    .free-device[data-view="front"] .free-case { background:#11192410; border-color:#52738a; }
+    .free-view-controls { position:absolute; top:20px; right:14px; z-index:4; display:grid; gap:9px; }
+    .free-view-button { width:48px; height:48px; border:0; border-radius:50%; background:#15191ef2; color:#f3f4f2; font-size:22px; font-weight:800; cursor:pointer; box-shadow:0 4px 12px #0006; }
+    .free-view-button:hover { background:#2b3036; }
+    .free-toast { position:absolute; top:70px; left:20px; z-index:5; max-width:75%; padding:11px 14px; border-left:3px solid var(--accent); border-radius:14px; background:#17191cf2; color:#f2f3f2; }
+    .free-tool-strip { display:flex; gap:6px; margin:0 -4px 12px; padding:5px; overflow-x:auto; border:1px solid #292c30; border-radius:28px; background:#17191c; scrollbar-width:thin; }
+    .free-tool { display:grid; min-width:72px; min-height:64px; place-items:center; gap:2px; padding:7px 10px; border:1px solid transparent; border-radius:22px; background:transparent; color:#f3f4f2; font-size:21px; cursor:pointer; }
+    .free-tool span { font-size:12px; font-weight:700; }
+    .free-tool.active { background:var(--accent); color:#11140b; }
+    .free-tool-info { display:flex; min-height:100px; align-items:center; justify-content:space-between; gap:14px; padding:16px; border:1px solid #292c30; border-radius:24px; background:#17191c; }
+    .free-tool-info strong { color:var(--accent); }
+    .free-tool-info p { margin:6px 0 0; color:#aab0b8; font-size:14px; }
+    .free-parts-box { max-width:44%; color:#aab0b8; font-size:13px; text-align:right; }
+    .free-device-select { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:14px; }
+    .free-device-select label { color:#aab0b8; }
+    .free-device-select .field { width:auto; min-width:145px; flex:1; }
+    #phone-simulator { margin-top:20px; }
+    .free-job-card.collapsed .free-job-copy strong, .free-job-card.collapsed .free-job-copy p, .free-job-card.collapsed .free-show-all { display:none; }
+    .free-job-card.collapsed { align-items:center; }
+    .free-hand-in:disabled { opacity:.45; cursor:not-allowed; }
 
     @media (max-width: 620px) {
       body { padding: 16px 12px 30px; }
@@ -641,6 +762,17 @@
       .bottom-nav { width: calc(100vw - 20px); }
       .bottom-nav .nav-button { font-size: 10px; }
       .video-thumb { min-height: 170px; }
+      .free-topbar { gap:6px; }
+      .free-title strong { max-width:105px; font-size:16px; }
+      .free-counter { gap:3px; padding:8px; font-size:13px; }
+      .free-job-card { grid-template-columns:minmax(0,1fr) auto auto; gap:7px; padding:12px; }
+      .free-job-copy strong { font-size:15px; }
+      .free-job-actions .primary-button, .free-job-actions .phone-power-button { min-width:72px; font-size:13px; }
+      .free-workbench { min-height:490px; }
+      .free-device { width:190px; height:360px; }
+      .free-view-controls { top:18px; right:10px; }
+      .free-view-button { width:42px; height:42px; }
+      .free-parts-box { display:none; }
     }
   </style>
 </head>
@@ -878,14 +1010,79 @@
       </section>
 
       <section class="panel page-panel game-page" id="phone-page" hidden>
-        <p class="customer-label">FREE MODE · PRACTICE WITHOUT DEADLINES</p>
-        <h2 class="page-heading">Switch on and use it</h2>
-        <p class="page-intro">Choose any model and explore its simulated phone. Nothing here changes a real device.</p>
-        <div class="form-row">
+        <div class="free-topbar">
+          <button class="phone-power-button" id="free-back" type="button" aria-label="Back to home">‹</button>
+          <div class="free-title"><strong id="free-device-title">Aster One</strong><span>Free mode</span></div>
+          <div class="free-counter">◯ <span id="free-timer">00:00</span></div>
+          <div class="free-counter">⚠ <span id="free-faults">0</span></div>
+        </div>
+        <div class="free-job-card">
+          <div class="free-job-copy">
+            <small id="free-job-model">Free mode · Aster One</small>
+            <strong id="free-job-title">The phone is in a case. Pull it off by hand</strong>
+            <span class="progress-track"><span id="free-progress"></span></span>
+            <button class="free-show-all" id="free-show-all" type="button">Show it all ▾</button>
+            <p id="free-job-detail" hidden></p>
+          </div>
+          <div class="free-job-actions">
+            <button class="primary-button" id="free-test" type="button">Test</button>
+            <button class="phone-power-button" id="free-hand-in" type="button" disabled>Hand in</button>
+          </div>
+          <button class="phone-power-button" id="free-job-toggle" type="button" aria-label="Collapse job">⌃</button>
+        </div>
+        <div class="free-workbench" id="free-workbench">
+          <div class="mat-label" id="free-view-label">BACK VIEW</div>
+          <div class="free-device" id="free-device" data-view="back" data-state="cased" data-scale="1">
+            <div class="free-screen">
+              <span class="free-earpiece"></span>
+              <span id="free-screen-status">FIX-IT OS</span>
+              <div class="free-screen-icons">◉　◉　◉<br>▦　▣　▤</div>
+            </div>
+            <div class="free-back">
+              <div class="free-camera-island">◉　◉<br>◉　▣</div>
+              <span class="free-brand">ASTER</span>
+              <span class="free-sim-tray" data-target="port" aria-label="SIM tray"></span>
+            </div>
+            <div class="free-internals">
+              <button class="free-hotspot free-board" type="button" data-target="screen" aria-label="Display connector"></button>
+              <button class="free-hotspot free-battery" type="button" data-target="battery" aria-label="Battery"></button>
+              <button class="free-hotspot free-port" type="button" data-target="port" aria-label="Charging port"></button>
+              <button class="free-hotspot free-screw" type="button" data-target="screws" aria-label="Bottom screws"></button>
+            </div>
+            <button class="free-case" type="button" data-target="case" aria-label="Protective phone case">
+              <span>ASTER</span>
+            </button>
+          </div>
+          <div class="free-view-controls">
+            <button class="free-view-button" id="free-zoom-in" type="button" aria-label="Zoom in">+</button>
+            <button class="free-view-button" id="free-zoom-out" type="button" aria-label="Zoom out">−</button>
+            <button class="free-view-button" id="free-flip" type="button" aria-label="Flip phone">↻</button>
+            <button class="free-view-button" id="free-show-inside" type="button" aria-label="Show inside">◫</button>
+            <button class="free-view-button" id="free-reset-view" type="button" aria-label="Reset view">⟲</button>
+            <button class="free-view-button" id="free-diagnostics" type="button" aria-label="Diagnostics">⚙</button>
+          </div>
+          <div class="free-toast" id="free-toast" hidden></div>
+        </div>
+        <div class="free-tool-strip" id="free-tool-strip" role="toolbar" aria-label="Repair tools">
+          <button class="free-tool active" type="button" data-tool="Hand">✋<span>Hand</span></button>
+          <button class="free-tool" type="button" data-tool="Driver">🪛<span>Driver</span></button>
+          <button class="free-tool" type="button" data-tool="Glue">🧴<span>Glue</span></button>
+          <button class="free-tool" type="button" data-tool="Heat">♨️<span>Heat</span></button>
+          <button class="free-tool" type="button" data-tool="Spudger">🔧<span>Spudger</span></button>
+          <button class="free-tool" type="button" data-tool="Suction">▽<span>Suction</span></button>
+          <button class="free-tool" type="button" data-tool="Multimeter">Ω/V<span>Meter</span></button>
+        </div>
+        <div class="free-tool-info" id="free-tool-info">
+          <div><strong id="free-selected-tool">Hand</strong><p id="free-tool-tip">Pull the case away from the phone by hand.</p></div>
+          <div class="free-parts-box" id="free-parts-box">Removed parts land here.</div>
+        </div>
+        <div class="free-device-select">
           <label for="free-model-select">Device</label>
           <select class="field" id="free-model-select"></select>
+          <button class="phone-power-button" id="free-device-picker" type="button">Choose device</button>
+          <button class="phone-power-button" id="free-phone-apps-toggle" type="button">Open phone apps</button>
         </div>
-        <div class="phone-os" id="phone-simulator">
+        <div class="phone-os" id="phone-simulator" hidden>
           <div class="phone-os-top"><span id="os-model-name">FIX-IT OS</span><span><span id="phone-clock">09:41</span> ◉ ◉ ▰</span></div>
           <div id="phone-home-screen">
             <div class="phone-os-clock" id="os-clock">09:41</div>
@@ -904,8 +1101,8 @@
           <div class="phone-home-indicator" aria-hidden="true"></div>
         </div>
         <div class="phone-controls">
-          <button class="phone-power-button" id="phone-power" type="button">⏻ Switch off</button>
-          <button class="phone-power-button" id="phone-home" type="button">⌂ Home</button>
+          <button class="phone-power-button" id="phone-power" type="button" hidden>⏻ Switch off</button>
+          <button class="phone-power-button" id="phone-home" type="button" hidden>⌂ Home</button>
           <button class="phone-power-button" id="phone-back" type="button" hidden>← Back</button>
         </div>
         <p class="feedback-box" id="phone-feedback" role="status">Phone ready. Tap an app.</p>
@@ -1113,6 +1310,44 @@
     let messageCount = 0;
     let musicPlaying = false;
     let phoneBattery = 100;
+    let activeFreeTool = "Hand";
+    let activeFreeJobIndex = 0;
+    let activeFreeStep = 0;
+    let freeFaults = 0;
+    let freeElapsedSeconds = 0;
+    let freeJobReady = false;
+    const freeJobs = [
+      {
+        title: "The phone is in a case. Pull it off by hand",
+        detail: "Select Hand, then tap the case on the phone. Test the device before handing it in.",
+        reward: 16,
+        steps: [
+          { text: "The phone is in a case. Pull it off by hand", tool: "Hand", target: "case", done: "Case removed. It is in the customer items box." },
+          { text: "Test the phone", tool: "Multimeter", target: "test", done: "Phone test passed. Ready to hand in." }
+        ]
+      },
+      {
+        title: "Complaint: “Turns on but the screen is black”",
+        detail: "Use the meter to test the phone, reseat the display connector with the spudger, and run the test again.",
+        reward: 45,
+        steps: [
+          { text: "Press Test and check the phone with the meter", tool: "Multimeter", target: "test", done: "Screen fault found. Check the display connector." },
+          { text: "Reseat the display connector with the spudger", tool: "Spudger", target: "screen", done: "Display connector reseated." },
+          { text: "Test the repaired phone", tool: "Multimeter", target: "test", done: "Display test passed. Ready to hand in." }
+        ]
+      },
+      {
+        title: "Phone will not charge. Check the port",
+        detail: "Remove the case, loosen the bottom screws, inspect the port, then verify charging with the meter.",
+        reward: 32,
+        steps: [
+          { text: "Pull the phone case off by hand", tool: "Hand", target: "case", done: "Case removed." },
+          { text: "Loosen the bottom screws with the driver", tool: "Driver", target: "screws", done: "Bottom screws removed." },
+          { text: "Inspect the charging port with the spudger", tool: "Spudger", target: "port", done: "Charging port cleaned and reseated." },
+          { text: "Test charging with the meter", tool: "Multimeter", target: "test", done: "Charging test passed. Ready to hand in." }
+        ]
+      }
+    ];
     const videoClips = [
       { id: "volcano", title: "Threw the Aster One into a volcano", model: "Aster One", test: "squeeze", reward: 16, thumbnail: "INTO THE CRATER!" },
       { id: "floor", title: "Dropped the Orbit Mini from floor 2 — smashed", model: "Orbit Mini", test: "drop", reward: 16, thumbnail: "FLOOR 2!" },
@@ -1169,7 +1404,24 @@
       phoneBack: document.querySelector("#phone-back"),
       playtubeFeed: document.querySelector("#playtube-feed"),
       playtubeFeedback: document.querySelector("#playtube-feedback"),
-      testButtons: [...document.querySelectorAll(".crash-test")]
+      testButtons: [...document.querySelectorAll(".crash-test")],
+      freeDeviceTitle: document.querySelector("#free-device-title"),
+      freeJobModel: document.querySelector("#free-job-model"),
+      freeJobTitle: document.querySelector("#free-job-title"),
+      freeJobDetail: document.querySelector("#free-job-detail"),
+      freeProgress: document.querySelector("#free-progress"),
+      freeTest: document.querySelector("#free-test"),
+      freeHandIn: document.querySelector("#free-hand-in"),
+      freeFaults: document.querySelector("#free-faults"),
+      freeTimer: document.querySelector("#free-timer"),
+      freeDevice: document.querySelector("#free-device"),
+      freeViewLabel: document.querySelector("#free-view-label"),
+      freeToast: document.querySelector("#free-toast"),
+      freeSelectedTool: document.querySelector("#free-selected-tool"),
+      freeToolTip: document.querySelector("#free-tool-tip"),
+      freePartsBox: document.querySelector("#free-parts-box"),
+      phoneAppsToggle: document.querySelector("#free-phone-apps-toggle"),
+      freeJobCard: document.querySelector(".free-job-card")
     };
 
     function saveState() {
@@ -1258,6 +1510,128 @@
       elements.osModelName.textContent = (elements.freeModelSelect.value || model).toUpperCase();
       elements.designerModel.textContent = (elements.freeModelSelect.value || model).toUpperCase();
       renderPlayTubeFeed();
+      renderFreeJob();
+    }
+
+    function currentFreeJob() {
+      return freeJobs[activeFreeJobIndex % freeJobs.length];
+    }
+
+    function renderFreeJob() {
+      const job = currentFreeJob();
+      const step = job.steps[activeFreeStep];
+      const model = elements.freeModelSelect.value || defaultModels[0];
+      elements.freeDeviceTitle.textContent = model;
+      elements.freeJobModel.textContent = `Free mode · ${model}`;
+      elements.freeJobTitle.textContent = step ? step.text : job.title;
+      elements.freeJobDetail.textContent = job.detail;
+      elements.freeProgress.style.width = `${Math.round((activeFreeStep / job.steps.length) * 100)}%`;
+      elements.freeTest.disabled = !step || step.target !== "test";
+      elements.freeHandIn.disabled = !freeJobReady;
+      elements.freeFaults.textContent = String(freeFaults);
+    }
+
+    function updateFreeTool(toolName) {
+      activeFreeTool = toolName;
+      const tips = {
+        Hand: "Pull the phone case away by hand, then move it to the customer-items box.",
+        Driver: "Choose the right bit and remove screws before lifting a phone module.",
+        Glue: "Apply adhesive only after the replacement part is fitted.",
+        Heat: "Warm adhesive carefully to soften it before opening a sealed phone.",
+        Spudger: "Use a spudger to lift connectors and separate delicate phone parts.",
+        Suction: "Use suction to lift a screen after its adhesive has been warmed.",
+        Multimeter: "Tap Test to check voltage, continuity, and the repaired phone."
+      };
+      elements.freeSelectedTool.textContent = toolName;
+      elements.freeToolTip.textContent = tips[toolName];
+      for (const button of document.querySelectorAll(".free-tool")) {
+        button.classList.toggle("active", button.dataset.tool === toolName);
+        button.setAttribute("aria-pressed", String(button.dataset.tool === toolName));
+      }
+    }
+
+    function showFreeToast(message) {
+      elements.freeToast.textContent = message;
+      elements.freeToast.hidden = false;
+      clearTimeout(showFreeToast.timeout);
+      showFreeToast.timeout = setTimeout(() => { elements.freeToast.hidden = true; }, 2400);
+    }
+
+    function advanceFreeStep(message) {
+      activeFreeStep += 1;
+      freeJobReady = activeFreeStep >= currentFreeJob().steps.length;
+      if (freeJobReady) {
+        elements.freeJobTitle.textContent = "Repair complete. Hand in the phone for payment.";
+        elements.freeProgress.style.width = "100%";
+        elements.freeHandIn.disabled = false;
+      } else {
+        renderFreeJob();
+      }
+      showFreeToast(message);
+    }
+
+    function freeMistake(message) {
+      freeFaults += 1;
+      elements.freeFaults.textContent = String(freeFaults);
+      showFreeToast(message);
+    }
+
+    function performFreeAction(target) {
+      if (freeJobReady) return;
+      const step = currentFreeJob().steps[activeFreeStep];
+      if (!step || step.target === "test") {
+        freeMistake("Use Test with the meter for the next step.");
+        return;
+      }
+      if (step.target !== target || step.tool !== activeFreeTool) {
+        freeMistake(`Use ${step.tool} on the ${step.target === "case" ? "case" : step.target} part.`);
+        return;
+      }
+      if (target === "case") {
+        elements.freeDevice.dataset.state = "case-off";
+        elements.freePartsBox.textContent = "Protective case removed · customer items";
+        elements.freeDevice.dataset.view = "back";
+        elements.freeViewLabel.textContent = "BACK VIEW";
+      } else if (target === "screws" || target === "screen" || target === "port") {
+        elements.freeDevice.dataset.view = "inside";
+        elements.freeViewLabel.textContent = "INTERNAL VIEW";
+        if (target === "screws") elements.freePartsBox.textContent = "Bottom screws removed · screw tray";
+        if (target === "screen") elements.freePartsBox.textContent = "Display connector reseated";
+        if (target === "port") elements.freePartsBox.textContent = "Charging port inspected";
+      }
+      advanceFreeStep(step.done);
+    }
+
+    function testFreePhone() {
+      const step = currentFreeJob().steps[activeFreeStep];
+      if (!step || step.target !== "test") return;
+      if (activeFreeTool !== "Multimeter") {
+        freeMistake("Select the Multimeter to run the phone test.");
+        return;
+      }
+      if (currentFreeJob().title.includes("screen is black") && activeFreeStep === 0) {
+        elements.freeDevice.dataset.view = "inside";
+        elements.freeViewLabel.textContent = "INTERNAL VIEW";
+      }
+      advanceFreeStep(step.done);
+    }
+
+    function handInFreePhone() {
+      if (!freeJobReady) return;
+      const reward = currentFreeJob().reward;
+      state.money += reward;
+      state.fixedCount += 1;
+      saveState();
+      activeFreeJobIndex = (activeFreeJobIndex + 1) % freeJobs.length;
+      activeFreeStep = 0;
+      freeJobReady = false;
+      elements.freeDevice.dataset.state = "case-off";
+      elements.freeDevice.dataset.view = "back";
+      elements.freeViewLabel.textContent = "BACK VIEW";
+      elements.freePartsBox.textContent = "Removed parts land here.";
+      elements.freeHandIn.textContent = "Hand in";
+      renderFreeJob();
+      showFreeToast(`Phone handed in · +$${reward}. New customer arrived.`);
     }
 
     function showPage(pageId) {
@@ -1536,6 +1910,69 @@
       updateModelLabel();
       if (activePhoneApp && phonePoweredOn) renderPhoneApp(activePhoneApp);
     });
+    document.querySelector("#free-back").addEventListener("click", () => showPage("shop-page"));
+    document.querySelector("#free-device-picker").addEventListener("click", () => elements.freeModelSelect.focus());
+    document.querySelector("#free-tool-strip").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-tool]");
+      if (button) updateFreeTool(button.dataset.tool);
+    });
+    elements.freeDevice.addEventListener("click", (event) => {
+      const target = event.target.closest("[data-target]");
+      if (target) performFreeAction(target.dataset.target);
+    });
+    elements.freeTest.addEventListener("click", testFreePhone);
+    elements.freeHandIn.addEventListener("click", handInFreePhone);
+    document.querySelector("#free-show-all").addEventListener("click", () => {
+      elements.freeJobDetail.hidden = !elements.freeJobDetail.hidden;
+      document.querySelector("#free-show-all").textContent = elements.freeJobDetail.hidden ? "Show it all ▾" : "Show less ▴";
+    });
+    document.querySelector("#free-job-toggle").addEventListener("click", () => {
+      elements.freeJobCard.classList.toggle("collapsed");
+      document.querySelector("#free-job-toggle").textContent = elements.freeJobCard.classList.contains("collapsed") ? "⌄" : "⌃";
+    });
+    document.querySelector("#free-zoom-in").addEventListener("click", () => {
+      const scale = Math.min(1.45, Number(elements.freeDevice.dataset.scale) + 0.1);
+      elements.freeDevice.dataset.scale = scale.toFixed(2);
+      elements.freeDevice.style.setProperty("--device-scale", scale);
+    });
+    document.querySelector("#free-zoom-out").addEventListener("click", () => {
+      const scale = Math.max(0.7, Number(elements.freeDevice.dataset.scale) - 0.1);
+      elements.freeDevice.dataset.scale = scale.toFixed(2);
+      elements.freeDevice.style.setProperty("--device-scale", scale);
+    });
+    document.querySelector("#free-flip").addEventListener("click", () => {
+      const nextView = elements.freeDevice.dataset.view === "front" ? "back" : "front";
+      elements.freeDevice.dataset.view = nextView;
+      elements.freeViewLabel.textContent = `${nextView.toUpperCase()} VIEW`;
+    });
+    document.querySelector("#free-show-inside").addEventListener("click", () => {
+      elements.freeDevice.dataset.view = "inside";
+      elements.freeViewLabel.textContent = "INTERNAL VIEW";
+    });
+    document.querySelector("#free-reset-view").addEventListener("click", () => {
+      elements.freeDevice.dataset.view = "back";
+      elements.freeDevice.dataset.scale = "1";
+      elements.freeDevice.style.setProperty("--device-scale", 1);
+      elements.freeViewLabel.textContent = "BACK VIEW";
+    });
+    document.querySelector("#free-diagnostics").addEventListener("click", () => {
+      updateFreeTool("Multimeter");
+      showFreeToast("Diagnostic mode ready. Select Test to check the phone.");
+    });
+    elements.phoneAppsToggle.addEventListener("click", () => {
+      elements.phoneSimulator.hidden = !elements.phoneSimulator.hidden;
+      elements.phoneAppsToggle.textContent = elements.phoneSimulator.hidden ? "Open phone apps" : "Close phone apps";
+      if (!elements.phoneSimulator.hidden) {
+        phonePoweredOn = true;
+        updatePhonePower();
+      }
+    });
+    setInterval(() => {
+      if (!document.querySelector("#phone-page").hidden) freeElapsedSeconds += 1;
+      const minutes = String(Math.floor(freeElapsedSeconds / 60)).padStart(2, "0");
+      const seconds = String(freeElapsedSeconds % 60).padStart(2, "0");
+      elements.freeTimer.textContent = `${minutes}:${seconds}`;
+    }, 1000);
     elements.jobSelect.addEventListener("change", () => {
       const job = getAllRepairs().find((item) => item.id === elements.jobSelect.value);
       if (job) prepareRepair(job);
