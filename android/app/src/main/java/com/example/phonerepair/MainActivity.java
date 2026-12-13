@@ -934,7 +934,7 @@ public class MainActivity extends Activity {
     }
 
     private void renderFreeJob() {
-        int jobIndex = freeJobIndex % FREE_JOB_TEXT.length;
+        int jobIndex = freeJobIndex % FREE_STEP_TEXT.length;
         int stepCount = FREE_STEP_TEXT[jobIndex].length;
         freeJobView.setText(freeJobReady
             ? "Repair complete. Hand in the phone for payment."
@@ -1000,7 +1000,7 @@ public class MainActivity extends Activity {
         fixedCount++;
         saveProgress();
         updateStats();
-        freeJobIndex = (freeJobIndex + 1) % FREE_JOB_TEXT.length;
+        freeJobIndex = (freeJobIndex + 1) % FREE_STEP_TEXT.length;
         freeStepIndex = 0;
         freeJobReady = false;
         freePhoneView.setCased(true);
