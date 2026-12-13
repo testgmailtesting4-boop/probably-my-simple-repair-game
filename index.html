@@ -550,6 +550,14 @@
       border-radius: 38px;
       background: linear-gradient(155deg, #213447, #151d2b 60%, #292337);
     }
+    .phone-os[data-case="silver"] { border-color: #b7c1ce; }
+    .phone-os[data-case="red"] { border-color: #e83232; }
+    .phone-os[data-case="green"] { border-color: #7fb17b; }
+    .phone-os[data-case="purple"] { border-color: #a38be8; }
+    .phone-os[data-wallpaper="sunset"] { background: linear-gradient(155deg, #ff9a54, #722f66 60%, #171d3b); }
+    .phone-os[data-wallpaper="ocean"] { background: linear-gradient(155deg, #6dd6d0, #205d96 60%, #101a39); }
+    .phone-os[data-wallpaper="forest"] { background: linear-gradient(155deg, #9ccb69, #286a55 60%, #102c37); }
+    .phone-os[data-wallpaper="midnight"] { background: linear-gradient(155deg, #213447, #151d2b 60%, #292337); }
     .phone-os-top { font-size: 12px; }
     .phone-os-clock { margin: 44px 0 10px; font-size: 50px; }
     .phone-os-date { margin-bottom: 35px; color: #dce5f5; text-align: center; }
@@ -587,6 +595,34 @@
     .video-card h3 { margin: 12px 0 4px; }
     .video-meta { margin: 0 0 12px; color: #aab0b8; font-size: 13px; }
     .reward-badge { display: inline-block; padding: 5px 10px; border-radius: 9px; background: #16a65a; color: white; font-weight: 800; }
+    .part-controls, .design-controls { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 14px; }
+    .part-controls .tool, .design-controls .tool { flex: 1 1 125px; }
+    .part-inspection { min-height: 42px; margin: 8px 0 16px; }
+    .designer-preview {
+      display: grid;
+      width: 150px;
+      height: 270px;
+      margin: 18px auto;
+      padding: 12px;
+      place-items: center;
+      border: 10px solid #7d8ba1;
+      border-radius: 34px;
+      background: linear-gradient(155deg, #213447, #151d2b 60%, #292337);
+      box-shadow: 0 14px 30px #0008;
+      text-align: center;
+    }
+    .designer-preview[data-case="silver"] { border-color: #b7c1ce; }
+    .designer-preview[data-case="red"] { border-color: #e83232; }
+    .designer-preview[data-case="green"] { border-color: #7fb17b; }
+    .designer-preview[data-case="purple"] { border-color: #a38be8; }
+    .designer-preview[data-wallpaper="sunset"] { background: linear-gradient(155deg, #ff9a54, #722f66 60%, #171d3b); }
+    .designer-preview[data-wallpaper="ocean"] { background: linear-gradient(155deg, #6dd6d0, #205d96 60%, #101a39); }
+    .designer-preview[data-wallpaper="forest"] { background: linear-gradient(155deg, #9ccb69, #286a55 60%, #102c37); }
+    .designer-preview[data-wallpaper="midnight"] { background: linear-gradient(155deg, #4a4b83, #171d36 60%, #100f17); }
+    .part-controls button[aria-pressed="true"], .design-controls button[aria-pressed="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
 
     @media (max-width: 620px) {
       body { padding: 16px 12px 30px; }
@@ -672,6 +708,9 @@
         <div class="feature-grid" style="margin-top:14px">
           <button class="feature-card tool" id="club-shortcut" type="button"><strong>🖥️ Computer Club</strong><p>Serve customers and build a PC.</p></button>
           <button class="feature-card tool" id="crash-shortcut" type="button"><strong>🧪 Durability tests</strong><p>Try a drop, splash, or squeeze test.</p></button>
+          <button class="feature-card tool" id="playtube-shortcut" type="button"><strong>▶ PlayTube</strong><p>Watch crash tests and earn clip rewards.</p></button>
+          <button class="feature-card tool" id="phone-shortcut" type="button"><strong>📱 Free mode</strong><p>Switch on and try a simulated phone.</p></button>
+          <button class="feature-card tool" id="designer-shortcut" type="button"><strong>🎨 Designer</strong><p>Choose your phone case and wallpaper.</p></button>
           <button class="feature-card tool" id="owner-shortcut" type="button"><strong>⚙️ Settings</strong><p>Customize your local game.</p></button>
         </div>
       </section>
@@ -749,6 +788,15 @@
             </div>
           </div>
         </div>
+
+        <h3 class="tools-title">Tap a phone part to inspect it:</h3>
+        <div class="part-controls" id="part-controls">
+          <button class="tool" type="button" data-part="screen" aria-pressed="false">🖥️ Screen</button>
+          <button class="tool" type="button" data-part="battery" aria-pressed="false">🔋 Battery</button>
+          <button class="tool" type="button" data-part="rom" aria-pressed="false">🧠 Main board</button>
+          <button class="tool" type="button" data-part="charging" aria-pressed="false">🔌 Charging port</button>
+        </div>
+        <p class="feedback-box part-inspection" id="part-inspection" role="status">Choose a part to see what it does.</p>
 
         <div class="step-box" aria-live="polite">
           <small id="step-count">Repair step</small>
@@ -861,6 +909,31 @@
           <button class="phone-power-button" id="phone-back" type="button" hidden>← Back</button>
         </div>
         <p class="feedback-box" id="phone-feedback" role="status">Phone ready. Tap an app.</p>
+      </section>
+
+      <section class="panel page-panel game-page" id="designer-page" hidden>
+        <p class="customer-label">PHONE DESIGNER</p>
+        <h2 class="page-heading">Make the phone yours</h2>
+        <p class="page-intro">Pick a case finish and a wallpaper. Your choices are saved on this device.</p>
+        <div class="designer-preview" id="designer-preview" data-case="silver" data-wallpaper="midnight">
+          <div><strong id="designer-model">ASTER ONE</strong><p>FIX-IT OS</p><span>◉ ◉ ◉</span></div>
+        </div>
+        <h3 class="tools-title">Choose a case</h3>
+        <div class="design-controls" id="case-controls">
+          <button class="tool" type="button" data-case="silver" aria-pressed="true">Silver</button>
+          <button class="tool" type="button" data-case="red" aria-pressed="false">Red</button>
+          <button class="tool" type="button" data-case="green" aria-pressed="false">Green</button>
+          <button class="tool" type="button" data-case="purple" aria-pressed="false">Purple</button>
+        </div>
+        <h3 class="tools-title">Choose a wallpaper</h3>
+        <div class="design-controls" id="wallpaper-controls">
+          <button class="tool" type="button" data-wallpaper="midnight" aria-pressed="true">Midnight</button>
+          <button class="tool" type="button" data-wallpaper="sunset" aria-pressed="false">Sunset</button>
+          <button class="tool" type="button" data-wallpaper="ocean" aria-pressed="false">Ocean</button>
+          <button class="tool" type="button" data-wallpaper="forest" aria-pressed="false">Forest</button>
+        </div>
+        <p class="feedback-box" id="designer-feedback" role="status">Pick a case and wallpaper.</p>
+        <button class="primary-button" id="designer-use-phone" type="button">Use this phone</button>
       </section>
 
       <section class="panel page-panel game-page" id="admin-page" hidden>
@@ -1000,7 +1073,9 @@
         jobs: [],
         roomName: "Computer Club",
         redeemed990: false,
-        watchedClips: []
+        watchedClips: [],
+        phoneCase: "silver",
+        phoneWallpaper: "midnight"
       };
       const savedText = localStorage.getItem(storageKey);
       if (!savedText) return defaults;
@@ -1018,7 +1093,9 @@
           jobs: Array.isArray(saved.jobs) ? saved.jobs.filter((item) => item && typeof item.name === "string") : [],
           roomName: typeof saved.roomName === "string" ? saved.roomName : defaults.roomName,
           redeemed990: saved.redeemed990 === true,
-          watchedClips: Array.isArray(saved.watchedClips) ? saved.watchedClips.filter((item) => typeof item === "string") : []
+          watchedClips: Array.isArray(saved.watchedClips) ? saved.watchedClips.filter((item) => typeof item === "string") : [],
+          phoneCase: ["silver", "red", "green", "purple"].includes(saved.phoneCase) ? saved.phoneCase : defaults.phoneCase,
+          phoneWallpaper: ["midnight", "sunset", "ocean", "forest"].includes(saved.phoneWallpaper) ? saved.phoneWallpaper : defaults.phoneWallpaper
         };
       } catch (error) {
         console.error("Could not read the saved game:", error);
@@ -1076,6 +1153,11 @@
       phoneFeedback: document.querySelector("#phone-feedback"),
       osModelName: document.querySelector("#os-model-name"),
       adminFeedback: document.querySelector("#admin-feedback"),
+      partInspection: document.querySelector("#part-inspection"),
+      designerPreview: document.querySelector("#designer-preview"),
+      designerModel: document.querySelector("#designer-model"),
+      designerFeedback: document.querySelector("#designer-feedback"),
+      phoneSimulator: document.querySelector("#phone-simulator"),
       dashboardMoney: document.querySelector("#dashboard-money"),
       dashboardLevel: document.querySelector("#dashboard-level"),
       freeModelSelect: document.querySelector("#free-model-select"),
@@ -1174,6 +1256,7 @@
       const model = elements.modelSelect.value || defaultModels[0];
       elements.selectedModelName.textContent = model;
       elements.osModelName.textContent = (elements.freeModelSelect.value || model).toUpperCase();
+      elements.designerModel.textContent = (elements.freeModelSelect.value || model).toUpperCase();
       renderPlayTubeFeed();
     }
 
@@ -1182,11 +1265,40 @@
       const activeNavPage = {
         "club-page": "shop-page",
         "crash-page": "workshop-page",
+        "designer-page": "phone-page",
         "admin-page": "admin-page"
       }[pageId] || pageId;
       for (const button of elements.navButtons) {
         if (button.dataset.page === activeNavPage) button.setAttribute("aria-current", "page");
         else button.removeAttribute("aria-current");
+      }
+    }
+
+    function applyPhoneDesign() {
+      for (const preview of [elements.designerPreview, elements.phoneSimulator]) {
+        preview.dataset.case = state.phoneCase;
+        preview.dataset.wallpaper = state.phoneWallpaper;
+      }
+      for (const button of document.querySelectorAll("#case-controls [data-case]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.case === state.phoneCase));
+      }
+      for (const button of document.querySelectorAll("#wallpaper-controls [data-wallpaper]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.wallpaper === state.phoneWallpaper));
+      }
+    }
+
+    function inspectPhonePart(part) {
+      const details = {
+        screen: ["Screen and display", "Shows the picture and responds to touch. Handle its fragile display cable carefully."],
+        battery: ["Lithium-ion battery", "Stores power for the phone. Disconnect it before working on other components."],
+        rom: ["Main board", "Connects the processor, memory, cameras, and other parts. Keep the board and connectors clean."],
+        charging: ["Charging port", "Carries power and data through the cable. Check for lint or a damaged connector."]
+      }[part];
+      if (!details) return;
+      elements.deviceView.dataset.component = part;
+      elements.partInspection.innerHTML = `<strong>${details[0]}</strong><br>${details[1]}`;
+      for (const button of document.querySelectorAll("#part-controls [data-part]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.part === part));
       }
     }
 
@@ -1379,6 +1491,9 @@
     document.querySelector("#club-shortcut").addEventListener("click", () => showPage("club-page"));
     document.querySelector("#crash-shortcut").addEventListener("click", () => showPage("crash-page"));
     document.querySelector("#owner-shortcut").addEventListener("click", () => showPage("admin-page"));
+    document.querySelector("#playtube-shortcut").addEventListener("click", () => showPage("playtube-page"));
+    document.querySelector("#phone-shortcut").addEventListener("click", () => showPage("phone-page"));
+    document.querySelector("#designer-shortcut").addEventListener("click", () => showPage("designer-page"));
     document.querySelector("#tutorial-button").addEventListener("click", () => {
       elements.jobSelect.value = "screen";
       startSelectedJob();
@@ -1388,6 +1503,32 @@
       showPage("crash-page");
       elements.crashFeedback.textContent = "Recording studio ready. Pick a durability test to film a new clip.";
       elements.crashFeedback.className = "feedback-box";
+    });
+    document.querySelector("#part-controls").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-part]");
+      if (button) inspectPhonePart(button.dataset.part);
+    });
+    document.querySelector("#case-controls").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-case]");
+      if (!button) return;
+      state.phoneCase = button.dataset.case;
+      applyPhoneDesign();
+      saveState();
+      elements.designerFeedback.textContent = `Case changed to ${button.textContent.trim()}.`;
+    });
+    document.querySelector("#wallpaper-controls").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-wallpaper]");
+      if (!button) return;
+      state.phoneWallpaper = button.dataset.wallpaper;
+      applyPhoneDesign();
+      saveState();
+      elements.designerFeedback.textContent = `Wallpaper changed to ${button.textContent.trim()}.`;
+    });
+    document.querySelector("#designer-use-phone").addEventListener("click", () => {
+      phonePoweredOn = true;
+      updatePhonePower();
+      showPhoneHome();
+      showPage("phone-page");
     });
 
     elements.modelSelect.addEventListener("change", updateModelLabel);
@@ -1615,6 +1756,7 @@
 
     renderSelects();
     renderCustomLists();
+    applyPhoneDesign();
     document.querySelector("#room-name-input").value = state.roomName;
     updateWallet();
     prepareRepair(repairTemplates[0]);

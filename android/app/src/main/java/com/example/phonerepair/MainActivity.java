@@ -103,6 +103,8 @@ public class MainActivity extends Activity {
     private TextView phoneFeedbackView;
     private TextView phoneAppContentView;
     private TextView phoneDeviceView;
+    private TextView partInspectionView;
+    private TextView designerPreview;
     private TextView adminFeedbackView;
     private TextView customerView;
     private TextView issueView;
@@ -120,6 +122,7 @@ public class MainActivity extends Activity {
     private LinearLayout phoneHomeGrid;
     private LinearLayout phoneAppView;
     private LinearLayout playTubePanel;
+    private LinearLayout designerPanel;
     private LinearLayout adminPanel;
     private Spinner modelSpinner;
     private Spinner freeModelSpinner;
@@ -154,6 +157,8 @@ public class MainActivity extends Activity {
     private boolean musicPlaying;
     private boolean phoneWifi = true;
     private boolean phoneBrightness = true;
+    private int selectedCaseColor = Color.rgb(183, 193, 206);
+    private int selectedWallpaperColor = Color.rgb(32, 45, 70);
     private int gameTaps;
     private int messageCount;
     private final Set<String> watchedClips = new HashSet<>();
@@ -172,6 +177,8 @@ public class MainActivity extends Activity {
         roomName = prefs.getString("room_name", "Computer Club");
         redeemed990 = prefs.getBoolean("redeemed_990", false);
         watchedClips.addAll(prefs.getStringSet("watched_clips", new HashSet<>()));
+        selectedCaseColor = prefs.getInt("phone_case_color", selectedCaseColor);
+        selectedWallpaperColor = prefs.getInt("phone_wallpaper_color", selectedWallpaperColor);
         availableRepairs.addAll(java.util.Arrays.asList(REPAIR_TEMPLATES));
         loadSavedContent();
 
@@ -210,6 +217,9 @@ public class MainActivity extends Activity {
         phoneAreaParams.bottomMargin = dp(18);
         workshopPanel.addView(phoneArea, phoneAreaParams);
 
+        addText(workshopPanel, "TAP A PHONE PART TO INSPECT IT", 12, GREEN, true);
+        partInspectionView = addText(workshopPanel, "Tap the phone diagram to inspect its parts.", 14, MUTED, false);
+
         LinearLayout workbench = new LinearLayout(this);
         workbench.setGravity(Gravity.CENTER);
         workbench.setOrientation(LinearLayout.HORIZONTAL);
@@ -217,6 +227,10 @@ public class MainActivity extends Activity {
         phoneArea.addView(workbench, new FrameLayout.LayoutParams(-1, -1));
 
         phoneView = new PhoneDiagramView(this);
+        phoneView.setOnPartSelectedListener((part, detail) -> {
+            phoneView.setComponent(part);
+            partInspectionView.setText(detail);
+        });
         workbench.addView(phoneView, new LinearLayout.LayoutParams(0, -1, 1f));
 
         usbCableView = new TextView(this);
@@ -380,6 +394,19 @@ public class MainActivity extends Activity {
         Button testsShortcut = actionButton("Durability tests");
         panel.addView(testsShortcut, matchWrap());
         testsShortcut.setOnClickListener(view -> showPanelFor("Crash tests"));
+        Button phoneShortcut = actionButton("Free mode · use a phone");
+        panel.addView(phoneShortcut, matchWrap());
+        phoneShortcut.setOnClickListener(view -> {
+            phonePoweredOn = true;
+            showPhoneHome();
+            showPanelFor("Free mode");
+        });
+        Button videoShortcut = actionButton("PlayTube · watch test videos");
+        panel.addView(videoShortcut, matchWrap());
+        videoShortcut.setOnClickListener(view -> showPanelFor("PlayTube"));
+        Button designerShortcut = actionButton("Designer · customize a phone");
+        panel.addView(designerShortcut, matchWrap());
+        designerShortcut.setOnClickListener(view -> showPanelFor("Designer"));
         return panel;
     }
 
@@ -510,6 +537,30 @@ public class MainActivity extends Activity {
         phoneFeedbackView = addText(phonePanel, "Phone ready.", 14, GREEN, false);
         page.addView(phonePanel, matchWrap());
 
+        designerPanel = makePanel();
+        addText(designerPanel, "PHONE DESIGNER", 12, GREEN, true);
+        addText(designerPanel, "Make the phone yours", 23, Color.WHITE, true);
+        addText(designerPanel, "Choose a case finish and wallpaper for your simulated phone.", 14, MUTED, false);
+        designerPreview = addText(designerPanel, "ASTER ONE\n\nFIX-IT OS\n◉  ◉  ◉", 22, Color.WHITE, true);
+        designerPreview.setGravity(Gravity.CENTER);
+        designerPreview.setMinHeight(dp(240));
+        designerPreview.setPadding(dp(12), dp(12), dp(12), dp(12));
+        addText(designerPanel, "Choose a case", 14, Color.WHITE, true);
+        addDesignChoices(designerPanel, new String[]{"Silver", "Red", "Green", "Purple"},
+            new int[]{Color.rgb(183, 193, 206), Color.rgb(232, 50, 50), Color.rgb(127, 177, 123), Color.rgb(163, 139, 232)}, true);
+        addText(designerPanel, "Choose a wallpaper", 14, Color.WHITE, true);
+        addDesignChoices(designerPanel, new String[]{"Midnight", "Sunset", "Ocean", "Forest"},
+            new int[]{Color.rgb(32, 45, 70), Color.rgb(167, 66, 94), Color.rgb(32, 101, 151), Color.rgb(40, 106, 85)}, false);
+        Button useDesignedPhone = actionButton("Use this phone");
+        designerPanel.addView(useDesignedPhone, matchWrap());
+        useDesignedPhone.setOnClickListener(view -> {
+            phonePoweredOn = true;
+            showPhoneHome();
+            showPanelFor("Free mode");
+        });
+        page.addView(designerPanel, matchWrap());
+        applyPhoneDesign();
+
         adminPanel = makePanel();
         addText(adminPanel, "LOCAL OWNER TOOLS", 12, Color.rgb(146, 168, 215), true);
         addText(adminPanel, "Make the game yours", 23, Color.WHITE, true);
@@ -611,6 +662,43 @@ public class MainActivity extends Activity {
         });
         adminFeedbackView = addText(adminPanel, "", 14, GREEN, false);
         page.addView(adminPanel, matchWrap());
+    }
+
+    private void addDesignChoices(LinearLayout panel, String[] labels, int[] colors, boolean isCase) {
+        for (int i = 0; i < labels.length; i += 2) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for (int j = i; j < Math.min(i + 2, labels.length); j++) {
+                final int color = colors[j];
+                Button choice = actionButton(labels[j]);
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(48), 1f);
+                params.setMargins(dp(4), dp(4), dp(4), dp(4));
+                row.addView(choice, params);
+                choice.setOnClickListener(view -> {
+                    if (isCase) selectedCaseColor = color;
+                    else selectedWallpaperColor = color;
+                    prefs.edit()
+                        .putInt("phone_case_color", selectedCaseColor)
+                        .putInt("phone_wallpaper_color", selectedWallpaperColor)
+                        .apply();
+                    applyPhoneDesign();
+                });
+            }
+            panel.addView(row, matchWrap());
+        }
+    }
+
+    private void applyPhoneDesign() {
+        if (designerPreview != null) {
+            designerPreview.setBackground(background(selectedWallpaperColor, 28, selectedCaseColor));
+        }
+        if (phoneHomeGrid != null) {
+            phoneHomeGrid.setPadding(dp(6), dp(8), dp(6), dp(8));
+            phoneHomeGrid.setBackground(background(selectedWallpaperColor, 22, selectedCaseColor));
+        }
+        if (phoneAppView != null) {
+            phoneAppView.setBackground(background(selectedWallpaperColor, 18, selectedCaseColor));
+        }
     }
 
     private LinearLayout makeRoomScene() {
@@ -868,6 +956,7 @@ public class MainActivity extends Activity {
             case "Service": selected = workshopPanel; break;
             case "Club": selected = clubPanel; break;
             case "PlayTube": selected = playTubePanel; break;
+            case "Designer": selected = designerPanel; break;
             case "Crash tests": selected = crashPanel; break;
             case "Free mode": selected = phonePanel; break;
             case "Settings": selected = adminPanel; break;
@@ -884,6 +973,7 @@ public class MainActivity extends Activity {
         clubPanel.setVisibility(selected == clubPanel ? View.VISIBLE : View.GONE);
         crashPanel.setVisibility(selected == crashPanel ? View.VISIBLE : View.GONE);
         playTubePanel.setVisibility(selected == playTubePanel ? View.VISIBLE : View.GONE);
+        designerPanel.setVisibility(selected == designerPanel ? View.VISIBLE : View.GONE);
         phonePanel.setVisibility(selected == phonePanel ? View.VISIBLE : View.GONE);
         adminPanel.setVisibility(selected == adminPanel ? View.VISIBLE : View.GONE);
     }
@@ -1125,15 +1215,59 @@ public class MainActivity extends Activity {
     private static class PhoneDiagramView extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private String component = "battery";
+        private OnPartSelectedListener partSelectedListener;
 
         PhoneDiagramView(Activity activity) {
             super(activity);
             setContentDescription("Opened smartphone showing cameras, motherboard, battery and charging port");
+            setClickable(true);
+        }
+
+        void setOnPartSelectedListener(OnPartSelectedListener listener) {
+            partSelectedListener = listener;
         }
 
         void setComponent(String component) {
             this.component = component;
             invalidate();
+        }
+
+        @Override
+        public boolean onTouchEvent(android.view.MotionEvent event) {
+            if (event.getAction() != android.view.MotionEvent.ACTION_UP) return true;
+            float scale = Math.min(getWidth() / 180f, getHeight() / 250f);
+            if (scale <= 0f) return false;
+            float x = (event.getX() - (getWidth() - 180 * scale) / 2f) / scale;
+            float y = (event.getY() - (getHeight() - 250 * scale) / 2f) / scale;
+            String part;
+            String detail;
+            if (x >= 47 && x <= 133 && y >= 61 && y <= 97) {
+                part = "screen";
+                detail = "Screen and display: shows the picture and responds to touch. Handle its display cable carefully.";
+            } else if (x >= 84 && x <= 135 && y >= 99 && y <= 190) {
+                part = "battery";
+                detail = "Lithium-ion battery: stores phone power. Disconnect it before working on other components.";
+            } else if (x >= 44 && x <= 85 && y >= 98 && y <= 142) {
+                part = "rom";
+                detail = "Main board: connects the processor, memory, cameras, and other parts.";
+            } else if (x >= 58 && x <= 99 && y >= 190 && y <= 221) {
+                part = "charging";
+                detail = "Charging port: carries power and data. Check for lint or a damaged connector.";
+            } else {
+                part = "";
+                detail = "";
+            }
+            if (!part.isEmpty() && partSelectedListener != null) {
+                partSelectedListener.onPartSelected(part, detail);
+                performClick();
+            }
+            return true;
+        }
+
+        @Override
+        public boolean performClick() {
+            super.performClick();
+            return true;
         }
 
         @Override
@@ -1236,6 +1370,10 @@ public class MainActivity extends Activity {
             canvas.drawCircle(36, 218, 2, paint);
             canvas.drawCircle(144, 218, 2, paint);
             canvas.restore();
+        }
+
+        private interface OnPartSelectedListener {
+            void onPartSelected(String part, String detail);
         }
 
         private static void fill(Paint paint, int color) {
